@@ -1,24 +1,34 @@
-from pathlib import Path
-from dotenv import load_dotenv
 import os
+from pathlib import Path
 
-# Load .env file
-load_dotenv()
+from django.core.exceptions import ImproperlyConfigured
+from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+load_dotenv(BASE_DIR / '.env')
+
+# Put DEBUG=1 in your local .env. Anything else means production mode.
+DEBUG = os.getenv('DEBUG', '0') == '1'
+
+SECRET_KEY = os.getenv('SECRET_KEY')
+if not SECRET_KEY:
+    if DEBUG:
+        SECRET_KEY = 'dev-only-insecure-key'
+    else:
+        raise ImproperlyConfigured('Set SECRET_KEY in the environment (.env).')
+
+ALLOWED_HOSTS = [
+    h.strip()
+    for h in os.getenv('ALLOWED_HOSTS', '127.0.0.1,localhost').split(',')
+    if h.strip()
+]
 
 MEDIA_URL  = '/media/'
-MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+MEDIA_ROOT = BASE_DIR / 'media'
 
-STATIC_URL       = '/static/'
-STATICFILES_DIRS = [os.path.join(BASE_DIR, 'static')]
-
-# Pulled from .env — never hardcoded
-SECRET_KEY = os.getenv("SECRET_KEY")
-
-DEBUG = True
-
-ALLOWED_HOSTS = ['*']
+STATIC_URL  = '/static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'          # target of collectstatic
+STATICFILES_DIRS = [BASE_DIR / 'static'] if (BASE_DIR / 'static').is_dir() else []
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -92,19 +102,33 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 LOGIN_URL           = 'login'
 LOGIN_REDIRECT_URL  = 'index'
 LOGOUT_REDIRECT_URL = 'index'
-# Email — prints to console during development
-EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 
-# Email — credentials loaded from .env
-EMAIL_BACKEND       = 'django.core.mail.backends.smtp.EmailBackend'
+# Email. For development set EMAIL_BACKEND=django.core.mail.backends.console.EmailBackend in .env
+EMAIL_BACKEND       = os.getenv('EMAIL_BACKEND', 'django.core.mail.backends.smtp.EmailBackend')
 EMAIL_HOST          = 'smtp.gmail.com'
 EMAIL_USE_TLS       = True
 EMAIL_PORT          = 587
-EMAIL_HOST_USER     = os.getenv("EMAIL_USER")
-EMAIL_HOST_PASSWORD = os.getenv("EMAIL_PASS")
+EMAIL_HOST_USER     = os.getenv('EMAIL_USER')
+EMAIL_HOST_PASSWORD = os.getenv('EMAIL_PASS')
 
+# eSewa
 ESEWA_MERCHANT_CODE = os.getenv('ESEWA_MERCHANT_CODE')
 ESEWA_SECRET_KEY    = os.getenv('ESEWA_SECRET_KEY')
 ESEWA_PAYMENT_URL   = 'https://rc-epay.esewa.com.np/api/epay/main/v2/form'
-ESEWA_STATUS_URL    = 'https://uat.esewa.com.np/api/epay/transaction/status/'
-print("ESEWA KEY LOADED:", ESEWA_SECRET_KEY)
+
+# Used to build links in emails (change in production)
+SITE_URL = os.getenv('SITE_URL', 'http://127.0.0.1:8000')
+
+# Production-only hardening (needs HTTPS)
+if not DEBUG:
+    SECURE_SSL_REDIRECT   = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE    = True
+
+# Without this, logger.exception() calls (e.g. failed activation emails) vanish.
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'handlers': {'console': {'class': 'logging.StreamHandler'}},
+    'root': {'handlers': ['console'], 'level': 'INFO'},
+}
