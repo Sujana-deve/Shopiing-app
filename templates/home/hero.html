@@ -1,0 +1,24 @@
+{% comment %}
+  Usage: put the include tag for home/hero.html at the top of the content block in home/index.html.
+  Optional values: hero_title, hero_kicker, hero_sub, hero_ghost, hero_image, hero_alt.
+{% endcomment %}
+<section class="hero">
+    <div class="hero-stripe" aria-hidden="true"></div>
+    <span class="hero-ghost" aria-hidden="true">{{ hero_ghost|default:"Style" }}</span>
+
+    <div class="container position-relative">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <p class="hero-kicker mb-3">{{ hero_kicker|default:"New season" }}</p>
+                <h1 class="hero-title mb-3">{{ hero_title|default:"Timeless style, made to move" }}</h1>
+                <p class="hero-sub mb-4">{{ hero_sub|default:"Pieces you will reach for every day." }}</p>
+                <a href="{% url 'all-products' %}" class="btn btn-dark btn-lg px-4">Shop the collection</a>
+            </div>
+            {% if hero_image %}
+            <div class="col-lg-6 text-center mt-5 mt-lg-0">
+                <img class="hero-img" src="{{ hero_image }}" alt="{{ hero_alt|default:'' }}">
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>

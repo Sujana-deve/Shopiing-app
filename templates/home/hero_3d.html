@@ -1,0 +1,370 @@
+{% comment %}
+  Animated hero: a cream jar opens and closes, then a laptop opens and closes, on a 16s loop.
+  Pure CSS 3D, no JS, no images. Include it from home/index.html in place of the old hero block.
+{% endcomment %}
+<section class="h3d-hero" aria-label="FashionHub hero">
+    <div class="container position-relative">
+        <div class="row align-items-center g-4">
+
+            <div class="col-lg-6 h3d-copy">
+                <p class="h3d-kicker">New season</p>
+                <h1 class="h3d-title">Style That Speaks</h1>
+                <p class="h3d-sub">Discover the latest trends in fashion, delivered to your door.</p>
+                <a href="{% url 'all-products' %}" class="btn btn-dark btn-lg px-4">
+                    Shop now <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="h3d-stage" aria-hidden="true">
+                    <div class="h3d-fit">
+
+                        <!-- Scene A: moisturizer jar -->
+                        <div class="h3d-scene h3d-scene-a">
+                            <div class="h3d-shadow"></div>
+                            <div class="jar">
+                                <div class="jar-body">
+                                    <div class="jar-label"><b>FashionHub</b><span>Night Cream</span></div>
+                                </div>
+                                <div class="jar-rim"><div class="jar-hole"></div></div>
+                                <div class="swirl"><i class="s1"></i><i class="s2"></i><i class="s3"></i><i class="s4"></i><i class="s5"></i></div>
+                                <div class="lid"><div class="lid-side"></div><div class="lid-top"></div></div>
+                                <b class="spk" style="--x:-92px;--y:-6px"></b>
+                                <b class="spk" style="--x:78px;--y:-34px"></b>
+                                <b class="spk" style="--x:-34px;--y:-58px"></b>
+                                <b class="spk" style="--x:44px;--y:2px"></b>
+                            </div>
+                        </div>
+
+                        <!-- Scene B: laptop -->
+                        <div class="h3d-scene h3d-scene-b">
+                            <div class="h3d-shadow h3d-shadow-wide"></div>
+                            <div class="laptop">
+                                <div class="deck"><div class="keys"></div><div class="pad"></div></div>
+                                <div class="deck-front"></div>
+                                <div class="deck-right"></div>
+                                <div class="lid-hinge">
+                                    <div class="screen">
+                                        <div class="face face-front">
+                                            <div class="display">
+                                                <div class="cube-scene">
+                                                    <div class="cube"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                                                </div>
+                                                <span class="display-cap">FashionHub</span>
+                                            </div>
+                                        </div>
+                                        <div class="face face-back"><span class="logo-dot"></span></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<style>
+    .h3d-hero {
+        --h-sage: #A0A798;
+        --h-cream: #E8D2B5;
+        --h-burg: #5D0007;
+        --h-ink: #1D1A17;
+        position: relative;
+        overflow: hidden;
+        border-radius: 4px;
+        background: var(--h-sage);
+        padding: 3rem 0;
+        margin-bottom: 2.5rem;
+    }
+    /* Leaning burgundy stripe behind the stage (desktop) */
+    .h3d-hero::before {
+        content: "";
+        position: absolute; inset: 0;
+        background: var(--h-burg);
+        clip-path: polygon(58% 0, 100% 0, 100% 100%, 46% 100%);
+    }
+
+    .h3d-copy { position: relative; }
+    .h3d-kicker {
+        font-size: 0.75rem; font-weight: 600;
+        letter-spacing: 0.22em; text-transform: uppercase;
+        color: var(--h-ink);
+    }
+    .h3d-title {
+        font-size: clamp(2.6rem, 6.5vw, 4.6rem);
+        font-weight: 900; line-height: 1;
+        text-transform: uppercase;
+        color: var(--h-burg);
+    }
+    .h3d-sub { max-width: 28rem; color: var(--h-ink); margin-bottom: 1.5rem; }
+
+    /* ---- Stage ---- */
+    .h3d-stage { position: relative; height: 400px; }
+    .h3d-fit   { position: absolute; inset: 0; }
+
+    .h3d-scene {
+        position: absolute; inset: 0;
+        perspective: 1400px;
+        perspective-origin: 50% 35%;
+        opacity: 0;
+        pointer-events: none;
+        animation: h3dScene 16s ease-in-out infinite;
+    }
+    .h3d-scene-b { --shift: -8s; }   /* second scene runs half a cycle behind */
+
+    .h3d-shadow {
+        position: absolute; left: 50%; top: 77%;
+        width: 230px; height: 26px; margin-left: -115px;
+        border-radius: 50%;
+        background: radial-gradient(ellipse, rgba(0,0,0,.4), rgba(0,0,0,0) 70%);
+    }
+    .h3d-shadow-wide { top: 66%; width: 380px; margin-left: -190px; }
+
+    /* ---- Scene A: jar (layered 2D shapes, shaded to read as a cylinder) ---- */
+    .jar {
+        position: absolute; left: 50%; top: 52%;
+        width: 190px; height: 210px; margin: -105px 0 0 -95px;
+        animation: h3dBob 4s ease-in-out infinite alternate;
+    }
+    .jar-body {
+        position: absolute; left: 5px; top: 62px; width: 180px; height: 140px;
+        border-radius: 10px 10px 90px 90px / 10px 10px 26px 26px;
+        background: linear-gradient(90deg, #b9a487 0, #efe2cf 16%, #fff9ee 38%, #eadbc4 68%, #a89377 100%);
+        box-shadow: inset 0 -10px 18px rgba(93,0,7,.14);
+        overflow: hidden;
+    }
+    .jar-label {
+        position: absolute; left: 0; right: 0; top: 46px; height: 54px;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        text-align: center; line-height: 1.2; color: var(--h-cream);
+        background: linear-gradient(90deg, #3d0005, #7a0f18 30%, #5D0007 60%, #33000a);
+    }
+    .jar-label::after {
+        content: ""; position: absolute; inset: 0;
+        background: linear-gradient(90deg, rgba(0,0,0,.38), transparent 26%, transparent 60%, rgba(0,0,0,.42));
+    }
+    .jar-label b { font-family: 'Playfair Display', Georgia, serif; font-size: .9rem; letter-spacing: .14em; text-transform: uppercase; }
+    .jar-label span { font-size: .58rem; letter-spacing: .22em; text-transform: uppercase; opacity: .85; }
+
+    .jar-rim {
+        position: absolute; left: 5px; top: 44px; width: 180px; height: 36px; border-radius: 50%;
+        background: linear-gradient(90deg, #c8b69b, #fff7ea 40%, #cdb99c);
+    }
+    .jar-hole {
+        position: absolute; left: 12px; right: 12px; top: 6px; bottom: 6px; border-radius: 50%;
+        background: radial-gradient(ellipse at 50% 30%, #fffdf6, #f3e4cb 70%, #dcc6a4);
+        box-shadow: inset 0 3px 6px rgba(120,80,40,.35);
+    }
+
+    .swirl {
+        position: absolute; left: 45px; top: 14px; width: 100px; height: 50px;
+        transform-origin: 50% 100%; transform: scale(0);
+        animation: h3dSwirl 16s ease-in-out infinite;
+    }
+    .swirl i {
+        position: absolute; left: 50%; transform: translateX(-50%); border-radius: 50%;
+        background: linear-gradient(180deg, #fffefa, #f5e6cc);
+        box-shadow: inset 0 -3px 5px rgba(170,125,80,.3), 0 1px 1px rgba(255,255,255,.7);
+    }
+    .swirl .s1 { bottom: 0;    width: 100px; height: 22px; }
+    .swirl .s2 { bottom: 11px; width: 76px;  height: 20px; }
+    .swirl .s3 { bottom: 21px; width: 54px;  height: 18px; }
+    .swirl .s4 { bottom: 30px; width: 32px;  height: 15px; }
+    .swirl .s5 { bottom: 40px; width: 14px;  height: 12px; }
+
+    .lid {
+        position: absolute; left: 0; top: 20px; width: 190px; height: 58px;
+        animation: h3dLid 16s ease-in-out infinite;
+    }
+    .lid-side {
+        position: absolute; left: 0; top: 14px; width: 190px; height: 44px;
+        border-radius: 0 0 95px 95px / 0 0 14px 14px;
+        background:
+            linear-gradient(90deg, rgba(0,0,0,.38), rgba(0,0,0,0) 22%, rgba(255,255,255,.38) 40%, rgba(0,0,0,0) 62%, rgba(0,0,0,.42)),
+            repeating-linear-gradient(90deg, #8d9487 0 10px, #7b8276 10px 20px);
+        background-size: 100% 100%, 40px 100%;
+        animation: h3dKnurl 16s ease-in-out infinite;
+    }
+    .lid-top {
+        position: absolute; left: 0; top: 0; width: 190px; height: 30px; border-radius: 50%;
+        background: radial-gradient(ellipse at 40% 35%, #d5dacd, #a0a798 55%, #7a8174);
+        box-shadow: 0 2px 3px rgba(0,0,0,.25);
+    }
+
+    .spk {
+        position: absolute; left: 50%; top: 40px; width: 12px; height: 12px; margin: -6px;
+        translate: var(--x) var(--y); scale: 0; border-radius: 50%;
+        background: radial-gradient(circle, #fff 0 25%, rgba(255,255,255,0) 62%);
+        box-shadow: 0 0 12px 3px rgba(255,255,255,.7);
+        animation: h3dSpk 16s ease-in-out infinite;
+    }
+
+    /* ---- Scene B: laptop (real 3D: deck lies flat, lid hinges at the back edge) ---- */
+    .laptop {
+        position: absolute; left: 50%; top: 62%; width: 0; height: 0;
+        transform-style: preserve-3d;
+        transform: translateY(0) rotateX(-18deg) rotateY(-28deg);
+        animation: h3dDrift 7s ease-in-out infinite alternate;
+    }
+    .deck {
+        position: absolute; left: -160px; top: -105px; width: 320px; height: 210px;
+        transform: rotateX(90deg);
+        border-radius: 10px;
+        background: linear-gradient(180deg, #e3e5ea, #c4c7ce);
+        box-shadow: inset 0 0 0 1px rgba(255,255,255,.55);
+    }
+    .keys {
+        position: absolute; left: 16px; right: 16px; top: 18px; height: 104px; border-radius: 5px;
+        background:
+            repeating-linear-gradient(0deg, transparent 0 15px, #4b4b53 15px 17px),
+            repeating-linear-gradient(90deg, #17171b 0 19px, #4b4b53 19px 21px);
+        box-shadow: inset 0 0 0 2px #4b4b53;
+    }
+    .pad {
+        position: absolute; left: 110px; bottom: 16px; width: 100px; height: 58px; border-radius: 7px;
+        background: linear-gradient(180deg, #d0d3d9, #e8eaee);
+        box-shadow: inset 0 0 0 1px rgba(0,0,0,.14);
+    }
+    .deck-front {
+        position: absolute; left: -160px; top: 0; width: 320px; height: 8px;
+        transform: translateZ(105px);
+        background: linear-gradient(180deg, #aeb1b8, #8f929a);
+        border-radius: 0 0 8px 8px;
+    }
+    .deck-right {
+        position: absolute; left: -105px; top: 0; width: 210px; height: 8px;
+        transform: translateX(160px) rotateY(90deg);
+        background: linear-gradient(180deg, #9ea1a8, #80838b);
+    }
+    .lid-hinge {
+        position: absolute; left: -160px; top: -2px; width: 320px; height: 0;
+        transform-style: preserve-3d;
+        transform: translateZ(-105px) rotateX(-90deg);
+        animation: h3dHinge 16s ease-in-out infinite;
+    }
+    .screen { position: absolute; left: 0; bottom: 0; width: 320px; height: 206px; transform-style: preserve-3d; }
+    .face { position: absolute; inset: 0; border-radius: 12px 12px 4px 4px; backface-visibility: hidden; }
+    .face-front {
+        background: #0c0c10; padding: 9px;
+        box-shadow: inset 0 0 0 2px #2a2a31;
+        transform: translateZ(.5px);
+    }
+    .face-back {
+        display: flex; align-items: center; justify-content: center;
+        background: linear-gradient(135deg, #e1e3e8, #b7bac2);
+        transform: rotateY(180deg) translateZ(.5px);
+    }
+    .logo-dot {
+        width: 30px; height: 30px; border-radius: 50%;
+        background: radial-gradient(circle at 35% 30%, #a3202c, #5D0007);
+        box-shadow: 0 0 0 3px rgba(255,255,255,.35);
+    }
+    .display {
+        position: relative; width: 100%; height: 100%; border-radius: 4px; overflow: hidden;
+        background: radial-gradient(ellipse at 50% 120%, #8a2230, #3a0610 55%, #12060a);
+        opacity: 0;
+        animation: h3dScreenOn 16s ease-in-out infinite;
+    }
+    .display-cap {
+        position: absolute; left: 0; right: 0; bottom: 14px; text-align: center;
+        font-size: .62rem; font-weight: 600; letter-spacing: .3em; text-transform: uppercase;
+        color: var(--h-cream);
+    }
+    .cube-scene { position: absolute; left: 50%; top: 46%; width: 0; height: 0; perspective: 520px; }
+    .cube { position: absolute; width: 0; height: 0; transform-style: preserve-3d; animation: h3dSpin 9s linear infinite; }
+    .cube i {
+        position: absolute; left: -34px; top: -34px; width: 68px; height: 68px;
+        border: 1.5px solid rgba(232,210,181,.9);
+        background: rgba(232,210,181,.14);
+        box-shadow: inset 0 0 18px rgba(232,210,181,.28);
+    }
+    .cube i:nth-child(1) { transform: translateZ(34px); }
+    .cube i:nth-child(2) { transform: rotateY(180deg) translateZ(34px); }
+    .cube i:nth-child(3) { transform: rotateY(90deg) translateZ(34px); }
+    .cube i:nth-child(4) { transform: rotateY(-90deg) translateZ(34px); }
+    .cube i:nth-child(5) { transform: rotateX(90deg) translateZ(34px); }
+    .cube i:nth-child(6) { transform: rotateX(-90deg) translateZ(34px); }
+
+    /* ---- Keyframes. Each scene is active for the first 50% of the 16s cycle. ---- */
+    @keyframes h3dScene {
+        0%        { opacity: 0; transform: translateY(24px) scale(.94); }
+        5%, 45%   { opacity: 1; transform: none; }
+        50%, 100% { opacity: 0; transform: translateY(-16px) scale(.96); }
+    }
+    @keyframes h3dBob {
+        from { transform: translateY(-6px) rotate(-1.5deg); }
+        to   { transform: translateY(6px)  rotate(1.5deg); }
+    }
+    @keyframes h3dLid {
+        0%, 6%    { transform: translate(0, 0) rotate(0); }
+        18%, 34%  { transform: translate(88px, -118px) rotate(22deg); }
+        44%, 100% { transform: translate(0, 0) rotate(0); }
+    }
+    @keyframes h3dKnurl {
+        0%, 6%    { background-position: 0 0, 0 0; }
+        18%, 34%  { background-position: 0 0, 90px 0; }
+        44%, 100% { background-position: 0 0, 0 0; }
+    }
+    @keyframes h3dSwirl {
+        0%, 16%   { transform: scale(.4, 0); }
+        26%       { transform: scale(1.06); }
+        29%, 36%  { transform: scale(1); }
+        42%, 100% { transform: scale(.4, 0); }
+    }
+    @keyframes h3dSpk {
+        0%, 24%   { scale: 0; }
+        28%       { scale: 1; }
+        31%       { scale: .4; }
+        34%       { scale: 1; }
+        38%, 100% { scale: 0; }
+    }
+    @keyframes h3dDrift {
+        from { transform: translateY(-4px) rotateX(-18deg) rotateY(-34deg); }
+        to   { transform: translateY(6px)  rotateX(-14deg) rotateY(-18deg); }
+    }
+    @keyframes h3dHinge {
+        0%, 6%    { transform: translateZ(-105px) rotateX(-90deg); }
+        22%       { transform: translateZ(-105px) rotateX(19deg); }
+        27%, 34%  { transform: translateZ(-105px) rotateX(14deg); }
+        44%, 100% { transform: translateZ(-105px) rotateX(-90deg); }
+    }
+    @keyframes h3dScreenOn {
+        0%, 20%   { opacity: 0; }
+        26%, 36%  { opacity: 1; }
+        41%, 100% { opacity: 0; }
+    }
+    @keyframes h3dSpin {
+        from { transform: rotateX(-24deg) rotateY(0); }
+        to   { transform: rotateX(-24deg) rotateY(360deg); }
+    }
+
+    /* Keep this rule last: it offsets scene B (and everything inside it) by half a cycle. */
+    .h3d-scene, .h3d-scene * { animation-delay: var(--shift, 0s); }
+
+    /* ---- Responsive ---- */
+    @media (max-width: 991.98px) {
+        .h3d-hero::before { display: none; }
+        .h3d-stage::before {
+            content: ""; position: absolute; inset: 0;
+            background: var(--h-burg);
+            clip-path: polygon(0 10%, 100% 0, 100% 100%, 0 100%);
+        }
+    }
+    @media (max-width: 575.98px) {
+        .h3d-stage { height: 340px; }
+        .h3d-fit { transform: scale(.8); }
+    }
+
+    /* ---- Reduced motion: no loop, just the laptop standing open ---- */
+    @media (prefers-reduced-motion: reduce) {
+        .h3d-scene, .h3d-scene * { animation: none !important; }
+        .h3d-scene-a { display: none; }
+        .h3d-scene-b { opacity: 1; }
+        .lid-hinge { transform: translateZ(-105px) rotateX(14deg); }
+        .display { opacity: 1; }
+    }
+</style>

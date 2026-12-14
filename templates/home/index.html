@@ -3,84 +3,106 @@
 
 {% block extra_css %}
 <style>
-    .hero-banner {
-        background: linear-gradient(135deg, #111827 0%, #1f2937 60%, #374151 100%);
-        min-height: 340px;
-        padding: 3rem 1rem;
+    .section-title {
+        border-left: 4px solid var(--burgundy);
+        padding-left: 0.75rem;
+        margin-bottom: 0;
     }
+
     .product-card {
-        border-radius: 12px;
         overflow: hidden;
-        transition: transform 0.22s ease, box-shadow 0.22s ease;
+        transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
     }
     .product-card:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 12px 28px rgba(0,0,0,0.13) !important;
+        transform: translateY(-4px);
+        border-color: var(--burgundy);
+        box-shadow: 0 12px 26px rgba(93, 0, 7, 0.12);
     }
     .product-img-wrap {
         position: relative;
-        background: #f9f9f9;
-        height: 200px;
+        background: #efe4d2;              /* deeper cream: white product photos blend into it */
+        height: 210px;
         overflow: hidden;
     }
     .product-img {
         width: 100%; height: 100%;
         object-fit: contain;
-        padding: 12px;
+        padding: 14px;
+        mix-blend-mode: multiply;          /* white photo backgrounds disappear into the cream */
         transition: transform 0.3s ease;
     }
     .product-card:hover .product-img { transform: scale(1.05); }
-    .no-image { height: 100%; background: #f0f0f0; }
+    .no-image { height: 100%; }
+
     .badge-discount {
         position: absolute; top: 10px; left: 10px;
-        background: #ef4444; color: #fff;
-        font-size: 0.72rem; font-weight: 700;
-        padding: 3px 8px; border-radius: 20px;
+        background: var(--burgundy); color: var(--cream);
+        font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em;
+        padding: 3px 9px; border-radius: 2px;
     }
     .out-of-stock-overlay {
         position: absolute; inset: 0;
-        background: rgba(0,0,0,0.45); color: #fff;
-        font-weight: 700; font-size: 0.9rem;
-        display: flex; align-items: center;
-        justify-content: center; letter-spacing: 1px;
+        background: rgba(29, 26, 23, 0.55); color: #fff;
+        font-weight: 700; font-size: 0.8rem;
+        display: flex; align-items: center; justify-content: center;
+        letter-spacing: 0.2em; text-transform: uppercase;
     }
+
+    .product-cat {
+        font-size: 0.68rem; font-weight: 600;
+        letter-spacing: 0.16em; text-transform: uppercase;
+        color: var(--muted);
+    }
+    .product-name {
+        font-family: var(--font-display);
+        font-weight: 700;
+    }
+    .price      { font-weight: 700; color: var(--ink); }
+    .price-sale { font-weight: 700; color: var(--burgundy); }
+    .price-old  { color: var(--muted); text-decoration: line-through; font-size: 0.85rem; margin-left: 0.4rem; }
+
+    .card-footer { background: transparent; border: 0; }
+
+    .feature-strip {
+        background: var(--burgundy);
+        color: var(--cream);
+    }
+    .feature-strip i { font-size: 1.6rem; color: var(--cream); }
+    .feature-strip .feature-title {
+        font-size: 0.72rem; font-weight: 600;
+        letter-spacing: 0.14em; text-transform: uppercase;
+    }
+    .feature-strip .feature-sub { font-size: 0.82rem; color: rgba(232, 210, 181, 0.7); }
 </style>
 {% endblock %}
 
 {% block start %}
 
-<!-- Hero -->
-<div class="hero-banner text-white text-center d-flex align-items-center justify-content-center">
-    <div>
-        <h1 class="display-4 fw-bold mb-2">Style That Speaks</h1>
-        <p class="lead mb-4 opacity-75">Discover the latest trends in fashion, delivered to your door.</p>
-        <a href="{% url 'all-products' %}" class="btn btn-warning btn-lg fw-bold px-5 rounded-pill shadow">
-            Shop Now <i class="bi bi-arrow-right ms-1"></i>
-        </a>
-    </div>
-</div>
+{% include 'home/hero_3d.html' %}
 
 <!-- Products -->
 <div class="container my-5">
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h4 class="fw-bold mb-0">
-            <i class="bi bi-grid-3x3-gap text-warning me-2"></i>Our Products
-        </h4>
-        <a href="{% url 'all-products' %}" class="btn btn-outline-dark btn-sm rounded-pill">
-            View All <i class="bi bi-chevron-right"></i>
+        <h2 class="h4 section-title">Our Products</h2>
+        <a href="{% url 'all-products' %}" class="btn btn-outline-dark btn-sm">
+            View all <i class="bi bi-chevron-right"></i>
         </a>
     </div>
 
     {% if products %}
     <div class="row row-cols-2 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4">
         {% for product in products %}
+        {% with imgs=product.images.all %}
         <div class="col">
-            <div class="card product-card h-100 border-0 shadow-sm">
+            <div class="card product-card h-100">
 
                 <div class="product-img-wrap">
-                    {% if product.images.first %}
-                        <img src="/media/{{ product.images.first.image }}"
-                             class="product-img" alt="{{ product.product_name }}">
+                    {% if imgs %}
+                        <img src="{{ imgs.0.image.url }}" class="product-img"
+                             alt="{{ product.product_name }}" loading="lazy">
+                    {% elif product.product_images %}
+                        <img src="{{ product.product_images.url }}" class="product-img"
+                             alt="{{ product.product_name }}" loading="lazy">
                     {% else %}
                         <div class="no-image d-flex align-items-center justify-content-center">
                             <i class="bi bi-image text-muted" style="font-size:2.5rem;"></i>
@@ -90,44 +112,46 @@
                         <span class="badge-discount">-{{ product.discount }}%</span>
                     {% endif %}
                     {% if not product.is_in_stock %}
-                        <div class="out-of-stock-overlay">Out of Stock</div>
+                        <div class="out-of-stock-overlay">Out of stock</div>
                     {% endif %}
                 </div>
 
                 <div class="card-body d-flex flex-column p-3">
-                    <p class="text-muted small mb-1">{{ product.category.category_name }}</p>
-                    <h6 class="fw-bold mb-2 text-truncate">{{ product.product_name }}</h6>
+                    <p class="product-cat mb-1">{{ product.category.category_name }}</p>
+                    <h3 class="h6 product-name mb-2 text-truncate">{{ product.product_name }}</h3>
                     <div class="mt-auto">
                         {% if product.discount > 0 %}
-                            <span class="text-danger fw-bold">${{ product.get_discounted_price }}</span>
-                            <span class="text-muted text-decoration-line-through small ms-1">${{ product.price }}</span>
+                            <span class="price-sale">Rs. {{ product.get_discounted_price|floatformat:"-2" }}</span>
+                            <span class="price-old">Rs. {{ product.price }}</span>
                         {% else %}
-                            <span class="fw-bold text-dark">${{ product.price }}</span>
+                            <span class="price">Rs. {{ product.price }}</span>
                         {% endif %}
                     </div>
                 </div>
 
-                <div class="card-footer bg-white border-0 p-3 pt-0 d-flex gap-2">
+                <div class="card-footer p-3 pt-0 d-flex gap-2">
                     <a href="{% url 'get-product' product.slug %}"
-                       class="btn btn-outline-dark btn-sm flex-grow-1">
-                        <i class="bi bi-eye me-1"></i>View
-                    </a>
-                    {% if product.is_in_stock %}
-                    <form method="POST"
-                          action="{% url 'add-to-cart' product.slug %}"
-                          class="flex-grow-1">
-                        {% csrf_token %}
-                        <button type="submit" class="btn btn-warning btn-sm w-100 fw-semibold">
-                            <i class="bi bi-cart-plus me-1"></i>Add
-                        </button>
-                    </form>
+                       class="btn btn-outline-dark btn-sm flex-grow-1">View</a>
+
+                    {% if not product.is_in_stock %}
+                        <button class="btn btn-secondary btn-sm flex-grow-1" disabled>Sold out</button>
+                    {% elif product.color_variant.all or product.size_variant.all %}
+                        <!-- Needs a color or size, so it can't be added in one click -->
+                        <a href="{% url 'get-product' product.slug %}"
+                           class="btn btn-dark btn-sm flex-grow-1">Options</a>
                     {% else %}
-                    <button class="btn btn-secondary btn-sm flex-grow-1" disabled>Sold Out</button>
+                        <form method="POST" action="{% url 'add-to-cart' product.slug %}" class="flex-grow-1">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-dark btn-sm w-100">
+                                <i class="bi bi-bag-plus me-1"></i>Add
+                            </button>
+                        </form>
                     {% endif %}
                 </div>
 
             </div>
         </div>
+        {% endwith %}
         {% endfor %}
     </div>
 
@@ -140,28 +164,28 @@
 </div>
 
 <!-- Feature strip -->
-<div class="bg-dark text-white py-4 mt-3">
+<div class="feature-strip py-4 mt-3">
     <div class="container">
         <div class="row text-center g-3">
             <div class="col-6 col-md-3">
-                <i class="bi bi-truck text-warning fs-3"></i>
-                <p class="small mb-0 mt-1 fw-semibold">Free Delivery</p>
-                <p class="small text-muted mb-0">On orders over $50</p>
+                <i class="bi bi-truck"></i>
+                <p class="feature-title mb-0 mt-2">Free delivery</p>
+                <p class="feature-sub mb-0">On orders over Rs. 2000</p>
             </div>
             <div class="col-6 col-md-3">
-                <i class="bi bi-arrow-counterclockwise text-warning fs-3"></i>
-                <p class="small mb-0 mt-1 fw-semibold">Easy Returns</p>
-                <p class="small text-muted mb-0">30-day return policy</p>
+                <i class="bi bi-arrow-counterclockwise"></i>
+                <p class="feature-title mb-0 mt-2">Easy returns</p>
+                <p class="feature-sub mb-0">30-day return policy</p>
             </div>
             <div class="col-6 col-md-3">
-                <i class="bi bi-shield-check text-warning fs-3"></i>
-                <p class="small mb-0 mt-1 fw-semibold">Secure Payments</p>
-                <p class="small text-muted mb-0">100% protected</p>
+                <i class="bi bi-shield-check"></i>
+                <p class="feature-title mb-0 mt-2">Secure payments</p>
+                <p class="feature-sub mb-0">eSewa or cash on delivery</p>
             </div>
             <div class="col-6 col-md-3">
-                <i class="bi bi-headset text-warning fs-3"></i>
-                <p class="small mb-0 mt-1 fw-semibold">24/7 Support</p>
-                <p class="small text-muted mb-0">Always here to help</p>
+                <i class="bi bi-headset"></i>
+                <p class="feature-title mb-0 mt-2">Support</p>
+                <p class="feature-sub mb-0">Always here to help</p>
             </div>
         </div>
     </div>

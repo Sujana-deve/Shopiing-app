@@ -1,15 +1,15 @@
 from django.shortcuts import render
+
 from products.models import Product
+
+HOME_PRODUCT_LIMIT = 8
 
 
 def index(request):
-    all_products  = Product.objects.all()
-    featured      = Product.objects.filter(is_featured=True)[:8]   # add field later
-    new_arrivals  = Product.objects.order_by('-created_at')[:8]     # newest first
-
-    context = {
-        'products':     all_products,
-        'featured':     featured,
-        'new_arrivals': new_arrivals,
-    }
-    return render(request, 'home/index.html', context)
+    products = (
+        Product.objects
+        .select_related('category')                                      # card shows the category name
+        .prefetch_related('images', 'color_variant', 'size_variant')     # image + "Options" check, no per-card queries
+        .order_by('-created_at')[:HOME_PRODUCT_LIMIT]                    # newest first; "View all" covers the rest
+    )
+    return render(request, 'home/index.html', {'products': products})

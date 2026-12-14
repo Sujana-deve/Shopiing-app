@@ -7,70 +7,208 @@
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
 
     <style>
+        /* ---- Design tokens: sage / cream / burgundy ---- */
         :root {
-            --brand-gold: #ffc107;
-            --dark-bg:    #111827;
-            --nav-hover:  rgba(255,255,255,0.1);
+            --sage:          #A0A798;
+            --cream:         #E8D2B5;
+            --burgundy:      #5D0007;
+            --burgundy-dark: #430005;
+            --ink:           #1D1A17;
+            --muted:         #5B574F;
+            --paper:         #F6EFE3;   /* page background: a lighter cream */
+            --card:          #FBF7F0;
+            --line:          rgba(29, 26, 23, 0.14);
+            --font-display:  'Playfair Display', Georgia, 'Times New Roman', serif;
+            --font-body:     'Inter', 'Segoe UI', system-ui, Arial, sans-serif;
         }
-        * { box-sizing: border-box; }
+
         body {
-            font-family: 'Segoe UI', Arial, sans-serif;
-            background-color: #f4f4f4;
-            margin: 0; padding: 0;
-            color: #222;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            font-family: var(--font-body);
+            background-color: var(--paper);
+            color: var(--ink);
         }
+        h1, h2, h3, h4, .h1, .h2, .h3, .h4 {
+            font-family: var(--font-display);
+            font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+        a { color: var(--burgundy); }
+        a:hover { color: var(--burgundy-dark); }
+        :focus-visible { outline: 2px solid var(--burgundy); outline-offset: 2px; }
+
+        /* ---- Navbar ---- */
         .navbar {
-            background-color: var(--dark-bg) !important;
-            padding: 0.6rem 0;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+            background-color: var(--sage);
+            border-bottom: 1px solid rgba(29, 26, 23, 0.18);
+            padding: 0.7rem 0;
         }
         .navbar-brand {
-            font-size: 1.7rem; font-weight: 800;
-            letter-spacing: -0.5px;
-            color: var(--brand-gold) !important;
+            font-family: var(--font-display);
+            font-size: 1.3rem;
+            font-weight: 900;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--burgundy);
         }
-        .navbar-brand span { color: #fff; }
+        .navbar-brand:hover { color: var(--burgundy-dark); }
         .nav-link {
-            color: rgba(255,255,255,0.85) !important;
-            font-size: 0.92rem;
-            padding: 0.45rem 0.75rem !important;
-            border-radius: 6px;
-            transition: background 0.2s;
+            color: var(--ink) !important;
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            padding: 0.45rem 0.9rem !important;
+            border-bottom: 2px solid transparent;
+            transition: color 0.2s, border-color 0.2s;
         }
-        .nav-link:hover {
-            background: var(--nav-hover);
-            color: #fff !important;
-            text-decoration: none;
+        .nav-link:hover { color: var(--burgundy) !important; }
+        .nav-link.active {
+            color: var(--burgundy) !important;
+            border-bottom-color: var(--burgundy);
         }
-        .nav-link.active { color: var(--brand-gold) !important; }
+        .dropdown-menu {
+            background-color: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 2px;
+        }
+
+        /* Search */
+        .search-group { width: 100%; max-width: 240px; }
+        .search-group .form-control {
+            background-color: rgba(255, 255, 255, 0.45);
+            border: 1px solid rgba(29, 26, 23, 0.25);
+        }
+        .search-group .form-control:focus { background-color: var(--card); }
 
         /* Cart badge */
-        .cart-btn {
-            position: relative;
-            display: inline-flex;
-            align-items: center;
-        }
+        .cart-btn { position: relative; display: inline-flex; align-items: center; }
         .cart-badge {
             position: absolute;
-            top: -6px; right: -8px;
-            background: #ef4444; color: #fff;
+            top: -8px; right: -10px;
+            background: var(--burgundy); color: var(--cream);
+            border: 2px solid var(--sage);
             font-size: 0.65rem; font-weight: 700;
             border-radius: 50%;
-            width: 18px; height: 18px;
+            width: 20px; height: 20px;
             display: flex; align-items: center; justify-content: center;
         }
 
-        /* Alerts */
+        /* ---- Bootstrap overrides: every existing page picks these up ---- */
+        .btn {
+            border-radius: 2px;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+        /* Existing templates use btn-warning / btn-primary / btn-dark for their main actions */
+        .btn-warning, .btn-primary, .btn-dark {
+            --bs-btn-color: var(--cream);
+            --bs-btn-bg: var(--burgundy);
+            --bs-btn-border-color: var(--burgundy);
+            --bs-btn-hover-color: #fff;
+            --bs-btn-hover-bg: var(--burgundy-dark);
+            --bs-btn-hover-border-color: var(--burgundy-dark);
+            --bs-btn-active-color: #fff;
+            --bs-btn-active-bg: #2e0003;
+            --bs-btn-active-border-color: #2e0003;
+            --bs-btn-disabled-color: var(--cream);
+            --bs-btn-disabled-bg: var(--burgundy);
+            --bs-btn-disabled-border-color: var(--burgundy);
+            --bs-btn-focus-shadow-rgb: 93, 0, 7;
+        }
+        .btn-outline-dark {
+            --bs-btn-color: var(--burgundy);
+            --bs-btn-border-color: var(--burgundy);
+            --bs-btn-hover-color: var(--cream);
+            --bs-btn-hover-bg: var(--burgundy);
+            --bs-btn-hover-border-color: var(--burgundy);
+            --bs-btn-active-color: var(--cream);
+            --bs-btn-active-bg: var(--burgundy-dark);
+            --bs-btn-active-border-color: var(--burgundy-dark);
+            --bs-btn-focus-shadow-rgb: 93, 0, 7;
+        }
+        .card {
+            background-color: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 4px;
+            box-shadow: none;
+        }
+        .form-control, .form-select {
+            border-radius: 2px;
+            background-color: var(--card);
+            border-color: rgba(29, 26, 23, 0.25);
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: var(--burgundy);
+            box-shadow: 0 0 0 0.2rem rgba(93, 0, 7, 0.15);
+        }
+
+        /* ---- Hero (markup lives in home/hero.html) ---- */
+        .hero {
+            position: relative;
+            overflow: hidden;
+            background-color: var(--sage);
+            padding: 4rem 0 7rem;
+        }
+        .hero-stripe {
+            position: absolute; inset: 0;
+            background-color: var(--burgundy);
+            clip-path: polygon(0 88%, 100% 78%, 100% 100%, 0 100%);   /* mobile: diagonal band */
+        }
+        .hero-ghost {
+            position: absolute;
+            right: -2%; bottom: -4%;
+            font-family: var(--font-display);
+            font-weight: 900;
+            font-size: clamp(5rem, 22vw, 17rem);
+            line-height: 0.8;
+            text-transform: uppercase;
+            color: transparent;
+            -webkit-text-stroke: 2px rgba(232, 210, 181, 0.6);
+            user-select: none;
+            pointer-events: none;
+        }
+        .hero-kicker {
+            font-size: 0.75rem; font-weight: 600;
+            letter-spacing: 0.22em; text-transform: uppercase;
+            color: var(--ink);
+        }
+        .hero-title {
+            font-size: clamp(2.6rem, 7vw, 5rem);
+            font-weight: 900;
+            line-height: 0.98;
+            text-transform: uppercase;
+            color: var(--burgundy);
+        }
+        .hero-sub { max-width: 28rem; color: var(--ink); }
+        .hero-img {
+            position: relative;
+            max-width: 100%; max-height: 420px;
+            filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.35));
+        }
+        @media (min-width: 992px) {
+            .hero { padding: 5rem 0; min-height: 520px; display: flex; align-items: center; }
+            .hero > .container { width: 100%; }
+            .hero-stripe { clip-path: polygon(66% 0, 92% 0, 78% 100%, 52% 100%); }   /* desktop: leaning stripe */
+        }
+
+        /* ---- Alerts ---- */
         .alert-container {
             position: fixed;
-            top: 70px; right: 20px;
-            z-index: 9999; width: 320px;
+            top: 76px; right: 20px;
+            z-index: 9999; width: 320px; max-width: calc(100vw - 40px);
         }
         .alert {
-            border-radius: 8px; font-size: 0.9rem;
-            box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+            border-radius: 2px; font-size: 0.9rem;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
             animation: slideIn 0.3s ease;
         }
         @keyframes slideIn {
@@ -78,68 +216,69 @@
             to   { opacity: 1; transform: translateX(0); }
         }
 
-        main {
-            padding: 1.8rem 1rem;
-            min-height: calc(100vh - 130px);
-        }
+        main { flex: 1; padding: 2rem 1rem; }
+        main:has(> .hero:first-child) { padding-top: 0; }   /* hero sits flush under the navbar */
+
+        /* ---- Footer ---- */
         footer {
-            background-color: var(--dark-bg);
-            color: rgba(255,255,255,0.6);
+            background-color: var(--burgundy);
+            color: rgba(232, 210, 181, 0.8);
             text-align: center;
-            padding: 1.2rem 0;
+            padding: 1.8rem 0;
             font-size: 0.85rem;
             margin-top: 2rem;
         }
-        footer a { color: var(--brand-gold); text-decoration: none; }
-        footer a:hover { text-decoration: underline; }
+        footer .brand {
+            font-family: var(--font-display);
+            font-weight: 900;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--cream);
+        }
+        footer a { color: var(--cream); text-decoration: none; }
+        footer a:hover { color: #fff; text-decoration: underline; }
     </style>
 
     {% block extra_css %}{% endblock %}
 </head>
 <body>
 
-<nav class="navbar navbar-expand-lg">
+<nav class="navbar navbar-expand-lg sticky-top">
     <div class="container">
-        <a class="navbar-brand" href="/">Fashion<span>Hub</span></a>
+        <a class="navbar-brand" href="/">FashionHub</a>
 
-        <button class="navbar-toggler border-secondary" type="button"
-                data-bs-toggle="collapse" data-bs-target="#navbarContent">
+        <button class="navbar-toggler border-0" type="button"
+                data-bs-toggle="collapse" data-bs-target="#navbarContent"
+                aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
             <span class="navbar-toggler-icon"></span>
         </button>
 
         <div class="collapse navbar-collapse" id="navbarContent">
             <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                 <li class="nav-item">
-                    <a class="nav-link {% if request.path == '/' %}active{% endif %}" href="/">
-                        <i class="bi bi-house me-1"></i>Home
-                    </a>
+                    <a class="nav-link {% if request.path == '/' %}active{% endif %}" href="/">Home</a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link {% if '/products/' in request.path %}active{% endif %}"
-                       href="{% url 'all-products' %}">
-                        <i class="bi bi-grid me-1"></i>Shop
-                    </a>
+                       href="{% url 'all-products' %}">Shop</a>
                 </li>
             </ul>
 
-            <!-- Search -->
-            <form class="d-flex me-3" method="GET" action="{% url 'all-products' %}">
-                 {% csrf_token %}
-                <div class="input-group input-group-sm" style="width:220px">
-                    <input class="form-control border-0 bg-secondary bg-opacity-25"
-                           style="color:white;" type="search" name="q"
-                           placeholder="Search products…"
+            <!-- Search (GET form: no csrf_token, it would leak into the URL) -->
+            <form class="d-flex me-lg-3 my-2 my-lg-0" method="GET" action="{% url 'all-products' %}" role="search">
+                <div class="input-group input-group-sm search-group">
+                    <input class="form-control" type="search" name="q"
+                           aria-label="Search products" placeholder="Search products"
                            value="{{ request.GET.q|default:'' }}">
-                    <button class="btn btn-warning btn-sm px-2" type="submit">
+                    <button class="btn btn-dark" type="submit" aria-label="Search">
                         <i class="bi bi-search"></i>
                     </button>
                 </div>
             </form>
 
             <div class="d-flex align-items-center gap-2">
-                <!-- Cart icon -->
-                <a href="{% url 'cart' %}" class="btn btn-outline-light btn-sm cart-btn">
-                    <i class="bi bi-cart3 fs-6"></i>
+                <a href="{% url 'cart' %}" class="btn btn-outline-dark btn-sm cart-btn" aria-label="Cart">
+                    <i class="bi bi-bag fs-6"></i>
                     {% if cart_count > 0 %}
                         <span class="cart-badge">{{ cart_count }}</span>
                     {% endif %}
@@ -147,36 +286,36 @@
 
                 {% if request.user.is_authenticated %}
                 <div class="dropdown">
-                    <button class="btn btn-warning btn-sm dropdown-toggle d-flex align-items-center gap-1"
-                            data-bs-toggle="dropdown">
-                        <i class="bi bi-person-circle"></i>
+                    <button class="btn btn-outline-dark btn-sm dropdown-toggle d-flex align-items-center gap-1"
+                            data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-person"></i>
                         {{ request.user.first_name|default:request.user.email }}
                     </button>
-                    <ul class="dropdown-menu dropdown-menu-end shadow border-0" style="min-width:160px">
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm" style="min-width:160px">
                         <li>
-                            <a class="dropdown-item" href="{% url 'user-profile' %}">
-                                <i class="bi bi-person me-2 text-secondary"></i>My Profile
-                            </a>
+                            <a class="dropdown-item" href="{% url 'user-profile' %}">My Profile</a>
                         </li>
                         <li>
                             <a class="dropdown-item" href="{% url 'cart' %}">
-                                <i class="bi bi-cart me-2 text-secondary"></i>My Cart
+                                My Cart
                                 {% if cart_count > 0 %}
-                                    <span class="badge bg-danger ms-1">{{ cart_count }}</span>
+                                    <span class="badge ms-1" style="background:var(--burgundy);color:var(--cream)">{{ cart_count }}</span>
                                 {% endif %}
                             </a>
                         </li>
                         <li><hr class="dropdown-divider"></li>
                         <li>
-                            <a class="dropdown-item text-danger" href="{% url 'logout' %}">
-                                <i class="bi bi-box-arrow-right me-2"></i>Logout
-                            </a>
+                            <!-- Logout changes state, so it is a POST form, not a link -->
+                            <form method="post" action="{% url 'logout' %}">
+                                {% csrf_token %}
+                                <button type="submit" class="dropdown-item text-danger">Logout</button>
+                            </form>
                         </li>
                     </ul>
                 </div>
                 {% else %}
-                    <a href="{% url 'login' %}"    class="btn btn-outline-light btn-sm">Login</a>
-                    <a href="{% url 'register' %}" class="btn btn-warning btn-sm">Register</a>
+                    <a href="{% url 'login' %}"    class="btn btn-outline-dark btn-sm">Login</a>
+                    <a href="{% url 'register' %}" class="btn btn-dark btn-sm">Register</a>
                 {% endif %}
             </div>
         </div>
@@ -193,7 +332,7 @@
         {% elif message.tags == 'warning'%}<i class="bi bi-exclamation-triangle me-2"></i>
         {% else %}<i class="bi bi-info-circle me-2"></i>{% endif %}
         {{ message }}
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
     </div>
     {% endfor %}
 </div>
@@ -204,10 +343,10 @@
 
 <footer>
     <div class="container">
-        <p class="mb-1">© 2025 <strong style="color:#fff">FashionHub</strong> — All rights reserved.</p>
+        <p class="mb-1">&copy; {% now "Y" %} <span class="brand">FashionHub</span>. All rights reserved.</p>
         <p class="mb-0">
-            <a href="/">Home</a> &nbsp;·&nbsp;
-            <a href="{% url 'all-products' %}">Shop</a> &nbsp;·&nbsp;
+            <a href="/">Home</a> &nbsp;&middot;&nbsp;
+            <a href="{% url 'all-products' %}">Shop</a> &nbsp;&middot;&nbsp;
             <a href="{% url 'cart' %}">Cart</a>
         </p>
     </div>

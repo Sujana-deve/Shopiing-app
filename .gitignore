@@ -2,26 +2,24 @@
 env/
 venv/
 .env
+.env.*
+!.env.example
 
-# Database (never push this)
+# Databases
 db.sqlite3
+*.sqlite3
 
-# Media uploads (user files)
+# Uploads and collected static files
 media/
+staticfiles/
 
-# Python cache
+# Python
 __pycache__/
-*.pyc
-*.pyo
+*.py[cod]
 .pytest_cache/
 
-# VS Code
+# Editors and OS
 .vscode/
-
-# OS files
+.idea/
 .DS_Store
-Thumbs.db".vscode/" 
-"media/" 
-
-__pycache__/
-*.pyc
+Thumbs.db

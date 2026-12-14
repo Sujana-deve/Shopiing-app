@@ -1,6 +1,10 @@
-import uuid
-from django.db import models
+from decimal import Decimal
+
 from django.contrib.auth.models import User
+from django.core.validators import MaxValueValidator, MinValueValidator
+from django.db import models
+from django.db.models import Avg
+
 from base.models import BaseModel
 
 
@@ -35,9 +39,10 @@ class Product(BaseModel):
     category     = models.ForeignKey(Category, on_delete=models.SET_NULL,
                                      null=True, blank=True, related_name='products')
     description  = models.TextField(blank=True)
-    price        = models.IntegerField()
-    discount     = models.IntegerField(default=0)
-    stock        = models.IntegerField(default=0)
+    price        = models.IntegerField(validators=[MinValueValidator(0)])
+    discount     = models.IntegerField(default=0,
+                                       validators=[MinValueValidator(0), MaxValueValidator(100)])
+    stock        = models.IntegerField(default=0, validators=[MinValueValidator(0)])
     is_featured  = models.BooleanField(default=False)
     product_images = models.ImageField(upload_to='products/', blank=True, null=True)
     color_variant  = models.ManyToManyField(ColorVariant, blank=True)
@@ -47,23 +52,19 @@ class Product(BaseModel):
         return self.product_name
 
     def get_discounted_price(self):
-        if self.discount:
-            return self.price - (self.price * self.discount / 100)
-        return self.price
+        # Decimal, not float: money must not go through binary floating point.
+        price = Decimal(self.price) * (100 - self.discount) / 100
+        return price.quantize(Decimal('0.01'))
 
     def is_in_stock(self):
         return self.stock > 0
 
-    # ── NEW ──────────────────────────────────────────────
     def get_average_rating(self):
-        reviews = self.reviews.all()
-        if reviews.exists():
-            return round(sum(r.rating for r in reviews) / reviews.count(), 1)
-        return 0
+        avg = self.reviews.aggregate(avg=Avg('rating'))['avg']   # one query
+        return round(avg, 1) if avg else 0
 
     def get_review_count(self):
         return self.reviews.count()
-    # ─────────────────────────────────────────────────────
 
 
 class ProductImage(BaseModel):
@@ -74,7 +75,6 @@ class ProductImage(BaseModel):
         return f"Image for {self.product.product_name}"
 
 
-# ── NEW MODEL ────────────────────────────────────────────
 class Review(BaseModel):
     RATING_CHOICES = [(i, i) for i in range(1, 6)]
 
@@ -84,8 +84,10 @@ class Review(BaseModel):
     comment = models.TextField(blank=True)
 
     class Meta:
-        unique_together = ('product', 'user')   # one review per user per product
+        constraints = [
+            models.UniqueConstraint(fields=['product', 'user'],
+                                    name='one_review_per_user_per_product'),
+        ]
 
     def __str__(self):
-        return f"{self.user.username} → {self.product.product_name} ({self.rating}★)"
-# ─────────────────────────────────────────────────────────
+        return f"{self.user.username} -> {self.product.product_name} ({self.rating}/5)"
