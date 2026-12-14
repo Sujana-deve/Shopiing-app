@@ -1,38 +1,15 @@
-# --- Web Framework & API ---
+
+# Django Framework
 Django>=5.1
 djangorestframework>=3.15.0
 djangorestframework_simplejwt>=5.3.1
 django-cors-headers==4.7.0
-whitenoise>=6.6.0
+
+# Web Server
 gunicorn>=23.0.0
+whitenoise>=6.6.0
 
-# --- Channels & Realtime ---
-channels>=4.1.0
-channels_redis>=4.2.0
-
-# --- Database & Background Tasks ---
-psycopg2-binary>=2.9.9
-redis>=5.0.0
-celery>=5.4.0
-dj-database-url>=2.2.0
-
-# --- Modern Data Science Stack (Pin minimums for Python 3.13 compatibility) ---
-numpy>=2.1.0
-pandas>=2.2.0
-scipy>=1.14.0
-scikit-learn>=1.5.0
-spacy>=3.8.2
-streamlit==1.40.0
-altair==5.5.0
-
-# --- Deep Learning & AI ---
-torch>=2.5.0
-transformers>=4.45.0
-sentence-transformers>=3.1.0
-ollama
-openai
-
-# --- Django Plugins & UI Elements ---
+# Django Plugins
 django-ckeditor==6.7.3
 django-crispy-forms==2.3
 django-phonenumber-field==8.1.0
@@ -40,14 +17,16 @@ django-taggit==6.1.0
 django-tinymce==4.1.0
 crispy-bootstrap4==2025.6
 crispy-bootstrap5==2026.3
+
+# API Documentation
 drf-spectacular==0.28.0
 drf-yasg==1.21.10
 
-# --- System Utilities ---
+# Database (only if using PostgreSQL)
+# psycopg2-binary>=2.9.9
+
+# Utilities
 python-dotenv==1.2.2
 python-decouple==3.8
 Pillow==11.3.0
-Faker==33.1.0
 requests==2.32.5
-tqdm==4.67.1
-black==25.12.0
