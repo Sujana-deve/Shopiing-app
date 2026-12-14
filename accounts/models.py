@@ -3,8 +3,11 @@ from django.contrib.auth.models import User
 from base.models import BaseModel
 from django.db.models.signals import post_save
 from django.dispatch import receiver
+import logging
 import uuid
-from templates.base.emails import send_account_activation_email 
+from templates.base.emails import send_account_activation_email
+
+logger = logging.getLogger(__name__)
 
 
 # Create your models here.
@@ -15,14 +18,17 @@ class profile(BaseModel):
     profile_image = models.ImageField(upload_to="profile")
 
 
-
-@receiver(post_save,sender = User)
-def send_email_token(sender,instance ,created,**kwargs):
+@receiver(post_save, sender=User)
+def create_profile_and_send_token(sender, instance, created, **kwargs):
+    if not created:
+        return
+    token = str(uuid.uuid4())                       # create the token FIRST
+    profile.objects.create(
+        user=instance,                              # field name is lowercase "user"
+        email_token=token,
+        is_email_verified=instance.is_superuser,    # admins do not need email verification
+    )
     try:
-        if created:
-            profile.objects.create(User = instance,email_token = email_token)
-            email_token = str(uuid.uuid4())
-            email = instance.email
-            send_account_activation_email(email,email_token)
-    except Exception as e:
-        print(e)
+        send_account_activation_email(instance.email, token)
+    except Exception:
+        logger.exception("Could not send activation email to %s", instance.email)

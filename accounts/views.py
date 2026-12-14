@@ -1,11 +1,22 @@
-from django.shortcuts import render, redirect
+import logging
+
 from django.contrib import messages
-from django.contrib.auth.models import User
 from django.contrib.auth import authenticate, login, logout
-from django.http import HttpResponseRedirect, HttpResponse
 from django.contrib.auth.decorators import login_required
-from .models import profile
+from django.contrib.auth.models import User
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
+from django.http import HttpResponse, HttpResponseRedirect
+from django.shortcuts import redirect, render
+from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.http import require_POST
+
 from orders.models import Order
+from templates.base.emails import send_account_activation_email
+from .models import profile
+
+logger = logging.getLogger(__name__)
 
 
 def login_page(request):
@@ -18,30 +29,31 @@ def login_page(request):
 
         if not email or not password:
             messages.error(request, "Both fields are required.")
-            return redirect('login')
+            return redirect(request.get_full_path())
 
-        user_obj = User.objects.filter(username=email).first()
+        user = authenticate(request, username=email, password=password)
 
-        if user_obj is None:
-            messages.error(request, "No account found with that email. Please register.")
-            return redirect('login')
+        # Same message for "no such email" and "wrong password": don't leak which emails exist.
+        if user is None:
+            messages.error(request, "Incorrect email or password.")
+            return redirect(request.get_full_path())
 
-        user_profile = profile.objects.filter(user=user_obj).first()
+        user_profile = profile.objects.filter(user=user).first()
         if user_profile and not user_profile.is_email_verified:
             messages.warning(request, "Please verify your email before logging in. Check your inbox.")
-            return redirect('login')
-
-        user = authenticate(username=email, password=password)
-
-        if user is None:
-            messages.error(request, "Incorrect password. Please try again.")
-            return redirect('login')
+            return redirect(request.get_full_path())
 
         login(request, user)
-        messages.success(request, f"Welcome back, {user.first_name}! 👋")
+        messages.success(request, f"Welcome back, {user.first_name}!")
 
-        next_url = request.GET.get('next')
-        return redirect(next_url if next_url else 'index')
+        next_url = request.GET.get('next', '')
+        if next_url and url_has_allowed_host_and_scheme(
+            next_url,
+            allowed_hosts={request.get_host()},
+            require_https=request.is_secure(),
+        ):
+            return redirect(next_url)
+        return redirect('index')
 
     return render(request, 'accounts/login.html')
 
@@ -61,12 +73,22 @@ def register_page(request):
             messages.error(request, "All fields are required.")
             return HttpResponseRedirect(request.path_info)
 
+        try:
+            validate_email(email)
+        except ValidationError:
+            messages.error(request, "Enter a valid email address.")
+            return HttpResponseRedirect(request.path_info)
+
         if password != confirm_password:
             messages.error(request, "Passwords do not match.")
             return HttpResponseRedirect(request.path_info)
 
-        if len(password) < 6:
-            messages.error(request, "Password must be at least 6 characters.")
+        # Runs the validators from settings.AUTH_PASSWORD_VALIDATORS
+        candidate = User(username=email, email=email, first_name=first_name, last_name=last_name)
+        try:
+            validate_password(password, candidate)
+        except ValidationError as exc:
+            messages.error(request, " ".join(exc.messages))
             return HttpResponseRedirect(request.path_info)
 
         if User.objects.filter(username=email).exists():
@@ -107,6 +129,24 @@ def activate_email(request, email_token):
         )
 
 
+@require_POST
+def resend_verification(request):
+    email = request.POST.get('email', '').strip().lower()
+    user_profile = profile.objects.filter(
+        user__username=email, is_email_verified=False
+    ).select_related('user').first()
+
+    if user_profile and user_profile.email_token:
+        try:
+            send_account_activation_email(user_profile.user.email, user_profile.email_token)
+        except Exception:
+            logger.exception("Could not resend activation email to %s", email)
+
+    # Same reply whether or not the account exists.
+    messages.info(request, "If that account exists and is not verified, a new link has been sent.")
+    return redirect('login')
+
+
 @login_required(login_url='login')
 def user_profile_page(request):
     user_profile, _ = profile.objects.get_or_create(user=request.user)
@@ -128,19 +168,18 @@ def user_profile_page(request):
         messages.success(request, "Profile updated successfully.")
         return redirect('user-profile')
 
-    # Fetch all orders for this user, newest first, with items + products in 2 queries
     orders = Order.objects.filter(
         user=request.user
     ).prefetch_related('items__product').order_by('-created_at')
 
-    context = {
+    return render(request, 'accounts/profile.html', {
         'user_profile': user_profile,
         'orders':       orders,
-    }
-    return render(request, 'accounts/profile.html', context)
+    })
 
 
+@require_POST
 def logout_view(request):
     logout(request)
-    messages.success(request, "You've been logged out. See you soon!")
+    messages.success(request, "You've been logged out.")
     return redirect('index')
