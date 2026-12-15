@@ -8,7 +8,7 @@
         <h4 class="fw-bold mb-0">Checkout</h4>
     </div>
 
-    <form method="POST" action="{% url 'place-order' %}">
+    <form method="POST" action="{% url 'place-order' %}" id="checkout-form">
         {% csrf_token %}
         <div class="row g-4">
 
@@ -21,57 +21,60 @@
 
                     <div class="row g-3">
                         <div class="col-sm-6">
-                            <label class="form-label fw-semibold small">First Name *</label>
-                            <input type="text" name="first_name" class="form-control"
-                                   value="{{ initial.first_name }}" required
+                            <label for="first_name" class="form-label fw-semibold small">First Name *</label>
+                            <input type="text" id="first_name" name="first_name" class="form-control"
+                                   value="{{ initial.first_name }}" required autocomplete="given-name"
                                    style="border-radius:10px;">
                         </div>
                         <div class="col-sm-6">
-                            <label class="form-label fw-semibold small">Last Name *</label>
-                            <input type="text" name="last_name" class="form-control"
-                                   value="{{ initial.last_name }}" required
+                            <label for="last_name" class="form-label fw-semibold small">Last Name *</label>
+                            <input type="text" id="last_name" name="last_name" class="form-control"
+                                   value="{{ initial.last_name }}" required autocomplete="family-name"
                                    style="border-radius:10px;">
                         </div>
                         <div class="col-sm-6">
-                            <label class="form-label fw-semibold small">Email *</label>
-                            <input type="email" name="email" class="form-control"
-                                   value="{{ initial.email }}" required
+                            <label for="email" class="form-label fw-semibold small">Email *</label>
+                            <input type="email" id="email" name="email" class="form-control"
+                                   value="{{ initial.email }}" required autocomplete="email"
                                    style="border-radius:10px;">
                         </div>
                         <div class="col-sm-6">
-                            <label class="form-label fw-semibold small">Phone *</label>
-                            <input type="text" name="phone" class="form-control"
-                                   placeholder="98XXXXXXXX" required
+                            <label for="phone" class="form-label fw-semibold small">Phone *</label>
+                            <input type="tel" id="phone" name="phone" class="form-control"
+                                   placeholder="98XXXXXXXX" required autocomplete="tel"
+                                   pattern="[0-9+\- ]{7,15}" title="Enter a valid phone number"
                                    style="border-radius:10px;">
                         </div>
                         <div class="col-12">
-                            <label class="form-label fw-semibold small">Address *</label>
-                            <textarea name="address" class="form-control" rows="2"
+                            <label for="address" class="form-label fw-semibold small">Address *</label>
+                            <textarea id="address" name="address" class="form-control" rows="2"
                                       placeholder="Street address, house no." required
+                                      autocomplete="street-address"
                                       style="border-radius:10px;"></textarea>
                         </div>
                         <div class="col-sm-6">
-                            <label class="form-label fw-semibold small">City *</label>
-                            <input type="text" name="city" class="form-control"
-                                   placeholder="Pokhara" required
+                            <label for="city" class="form-label fw-semibold small">City *</label>
+                            <input type="text" id="city" name="city" class="form-control"
+                                   placeholder="Pokhara" required autocomplete="address-level2"
                                    style="border-radius:10px;">
                         </div>
                         <div class="col-sm-6">
-                            <label class="form-label fw-semibold small">State / Province *</label>
-                            <input type="text" name="state" class="form-control"
-                                   placeholder="Gandaki" required
+                            <label for="state" class="form-label fw-semibold small">State / Province *</label>
+                            <input type="text" id="state" name="state" class="form-control"
+                                   placeholder="Gandaki" required autocomplete="address-level1"
                                    style="border-radius:10px;">
                         </div>
                         <div class="col-sm-6">
-                            <label class="form-label fw-semibold small">ZIP / Postal Code *</label>
-                            <input type="text" name="zip_code" class="form-control"
-                                   placeholder="33700" required
+                            <label for="zip_code" class="form-label fw-semibold small">ZIP / Postal Code *</label>
+                            <input type="text" id="zip_code" name="zip_code" class="form-control"
+                                   placeholder="33700" required autocomplete="postal-code"
                                    style="border-radius:10px;">
                         </div>
                         <div class="col-sm-6">
-                            <label class="form-label fw-semibold small">Country</label>
-                            <input type="text" name="country" class="form-control"
-                                   value="Nepal" style="border-radius:10px;">
+                            <label for="country" class="form-label fw-semibold small">Country</label>
+                            <input type="text" id="country" name="country" class="form-control"
+                                   value="Nepal" autocomplete="country-name"
+                                   style="border-radius:10px;">
                         </div>
                     </div>
 
@@ -80,7 +83,7 @@
                         <i class="bi bi-credit-card text-warning me-2"></i>Payment Method
                     </h5>
 
-                    <div class="d-flex gap-3">
+                    <div class="d-flex gap-3 flex-wrap">
 
                         <!-- Cash on Delivery -->
                         <div class="form-check border rounded-3 p-3 flex-fill payment-card"
@@ -88,7 +91,7 @@
                              style="cursor:pointer; transition: border-color .2s, background .2s;">
                             <input class="form-check-input" type="radio"
                                    name="payment_method" id="cod"
-                                   value="cod" checked
+                                   value="cash_on_delivery" checked
                                    onchange="highlightPayment()">
                             <label class="form-check-label fw-semibold small d-block"
                                    for="cod" style="cursor:pointer;">
@@ -110,7 +113,8 @@
                                    onchange="highlightPayment()">
                             <label class="form-check-label fw-semibold small d-block"
                                    for="esewa" style="cursor:pointer;">
-                                <span style="color:#4caf50;">💚 eSewa</span>
+                                <i class="bi bi-wallet2 me-1" style="color:#4caf50;"></i>
+                                <span style="color:#4caf50;">eSewa</span>
                                 <span class="badge bg-warning text-dark ms-1"
                                       style="font-size:.6rem; vertical-align:middle;">TEST</span>
                                 <div class="text-muted fw-normal mt-1" style="font-size:.72rem;">
@@ -121,11 +125,16 @@
 
                     </div>
 
-                    <!-- eSewa test hint — only visible when eSewa is selected -->
+                    <!-- Shown only when eSewa is selected -->
                     <div id="esewa-hint" class="mt-3 p-3 rounded-3 d-none"
                          style="background:#f0fff4; border:1px solid #c3e6cb; font-size:.8rem;">
-                        <strong>🧪 Test mode:</strong> Use eSewa ID <code>9806800001</code>,
-                        Password <code>Nepal@123</code>, MPIN <code>1122</code>
+                        {% if demo_payment %}
+                            <strong>Demo store:</strong> payment is simulated. No real money moves
+                            and you will not be sent to eSewa.
+                        {% else %}
+                            <strong>Test mode:</strong> use eSewa ID <code>9806800001</code>,
+                            password <code>Nepal@123</code>, MPIN <code>1122</code>.
+                        {% endif %}
                     </div>
 
                 </div>
@@ -141,19 +150,21 @@
 
                     {% for item in items %}
                     <div class="d-flex align-items-center mb-3 gap-3">
-                        {% if item.product.images.first %}
-                            <img src="{{ item.product.images.first.image.url }}"
-                                 class="rounded-3 flex-shrink-0"
-                                 style="width:64px;height:64px;object-fit:contain;
-                                        background:#f9f9f9;padding:4px;"
-                                 alt="{{ item.product.product_name }}">
-                        {% else %}
-                            <div class="rounded-3 flex-shrink-0 d-flex align-items-center
-                                        justify-content-center bg-light"
-                                 style="width:64px;height:64px;">
-                                <i class="bi bi-image text-muted"></i>
-                            </div>
-                        {% endif %}
+                        {% with img=item.product.display_image %}
+                            {% if img %}
+                                <img src="{{ img.url }}"
+                                     class="rounded-3 flex-shrink-0"
+                                     style="width:64px;height:64px;object-fit:contain;
+                                            background:#f9f9f9;padding:4px;"
+                                     alt="{{ item.product.product_name }}">
+                            {% else %}
+                                <div class="rounded-3 flex-shrink-0 d-flex align-items-center
+                                            justify-content-center bg-light"
+                                     style="width:64px;height:64px;">
+                                    <i class="bi bi-image text-muted"></i>
+                                </div>
+                            {% endif %}
+                        {% endwith %}
                         <div class="flex-grow-1">
                             <div class="fw-semibold small">{{ item.product.product_name }}</div>
                             <div class="text-muted" style="font-size:0.78rem;">
@@ -161,7 +172,7 @@
                                     Color: {{ item.color_variant.color_name }}
                                 {% endif %}
                                 {% if item.size_variant %}
-                                    &nbsp;|&nbsp;Size: {{ item.size_variant.size_name }}
+                                    {% if item.color_variant %}&nbsp;|&nbsp;{% endif %}Size: {{ item.size_variant.size_name }}
                                 {% endif %}
                             </div>
                             <div class="text-muted" style="font-size:0.78rem;">
@@ -210,12 +221,6 @@
                         </a>
                     </div>
 
-                    <div class="text-center mt-3">
-                        <small class="text-muted">
-                            <i class="bi bi-shield-check me-1 text-success"></i>
-                            Secure checkout · SSL encrypted
-                        </small>
-                    </div>
                 </div>
             </div>
 
@@ -225,30 +230,37 @@
 
 <script>
 function highlightPayment() {
-    const codCard    = document.getElementById('card-cod');
-    const esewaCard  = document.getElementById('card-esewa');
-    const esewaHint  = document.getElementById('esewa-hint');
-    const btnLabel   = document.getElementById('btn-label');
-    const esewaRadio = document.getElementById('esewa');
+    var codCard    = document.getElementById('card-cod');
+    var esewaCard  = document.getElementById('card-esewa');
+    var esewaHint  = document.getElementById('esewa-hint');
+    var btnLabel   = document.getElementById('btn-label');
+    var esewaRadio = document.getElementById('esewa');
 
     if (esewaRadio.checked) {
-        esewaCard.style.borderColor  = '#4caf50';
-        esewaCard.style.background   = '#f0fff4';
-        codCard.style.borderColor    = '';
-        codCard.style.background     = '';
+        esewaCard.style.borderColor = '#4caf50';
+        esewaCard.style.background  = '#f0fff4';
+        codCard.style.borderColor   = '';
+        codCard.style.background    = '';
         esewaHint.classList.remove('d-none');
-        btnLabel.textContent         = 'Pay with eSewa';
+        btnLabel.textContent        = 'Pay with eSewa';
     } else {
-        codCard.style.borderColor    = '#333';
-        codCard.style.background     = '#f8f9fa';
-        esewaCard.style.borderColor  = '';
-        esewaCard.style.background   = '';
+        codCard.style.borderColor   = '#333';
+        codCard.style.background    = '#f8f9fa';
+        esewaCard.style.borderColor = '';
+        esewaCard.style.background  = '';
         esewaHint.classList.add('d-none');
-        btnLabel.textContent         = 'Place Order';
+        btnLabel.textContent        = 'Place Order';
     }
 }
 
-// Run on load to set initial state
+// Set initial state
 highlightPayment();
+
+// A double click must not place two orders (each one deducts stock).
+document.getElementById('checkout-form').addEventListener('submit', function () {
+    var btn = document.getElementById('place-order-btn');
+    btn.disabled = true;
+    document.getElementById('btn-label').textContent = 'Placing order...';
+});
 </script>
 {% endblock %}

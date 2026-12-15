@@ -91,15 +91,17 @@
 
                             <!-- Image -->
                             <a href="{% url 'get-product' item.product.slug %}">
-                                {% if item.product.images.first %}
-                                    <img src="/media/{{ item.product.images.first.image }}"
-                                         class="cart-product-img"
-                                         alt="{{ item.product.product_name }}">
-                                {% else %}
-                                    <div class="no-img-box">
-                                        <i class="bi bi-image text-muted"></i>
-                                    </div>
-                                {% endif %}
+                                {% with img=item.product.images.first %}
+                                    {% if img %}
+                                        <img src="{{ img.image.url }}"
+                                             class="cart-product-img"
+                                             alt="{{ item.product.product_name }}">
+                                    {% else %}
+                                        <div class="no-img-box">
+                                            <i class="bi bi-image text-muted"></i>
+                                        </div>
+                                    {% endif %}
+                                {% endwith %}
                             </a>
 
                             <!-- Info -->
@@ -125,36 +127,36 @@
                                         </span>
                                         {% endif %}
                                     </div>
-                                    <span class="fw-bold text-dark ms-2">${{ item.get_total_price }}</span>
+                                    <span class="fw-bold text-dark ms-2">Rs. {{ item.get_total_price }}</span>
                                 </div>
 
                                 <!-- Qty + remove -->
                                 <div class="d-flex align-items-center justify-content-between mt-2 flex-wrap gap-2">
                                     <span class="text-muted small">
-                                        ${{ item.product.get_discounted_price }} each
+                                        Rs. {{ item.product.get_discounted_price }} each
                                     </span>
 
                                     <div class="d-flex align-items-center gap-2">
 
-                                        <form method="POST" action="{% url 'update-cart' item.product.slug %}">
+                                        <form method="POST" action="{% url 'update-cart' item.pk %}">
                                             {% csrf_token %}
                                             <input type="hidden" name="action" value="decrease">
-                                            <button type="submit" class="btn btn-outline-secondary qty-btn">
+                                            <button type="submit" class="btn btn-outline-secondary qty-btn" aria-label="Decrease quantity">
                                                 <i class="bi bi-dash"></i>
                                             </button>
                                         </form>
 
                                         <span class="qty-display">{{ item.quantity }}</span>
 
-                                        <form method="POST" action="{% url 'update-cart' item.product.slug %}">
+                                        <form method="POST" action="{% url 'update-cart' item.pk %}">
                                             {% csrf_token %}
                                             <input type="hidden" name="action" value="increase">
-                                            <button type="submit" class="btn btn-outline-secondary qty-btn">
+                                            <button type="submit" class="btn btn-outline-secondary qty-btn" aria-label="Increase quantity">
                                                 <i class="bi bi-plus"></i>
                                             </button>
                                         </form>
 
-                                        <form method="POST" action="{% url 'remove-from-cart' item.product.slug %}">
+                                        <form method="POST" action="{% url 'remove-from-cart' item.pk %}">
                                             {% csrf_token %}
                                             <button type="submit" class="remove-btn ms-2">
                                                 <i class="bi bi-trash me-1"></i>Remove
@@ -188,13 +190,13 @@
                         <span class="text-muted">
                             Subtotal ({{ cart.get_cart_count }} item{{ cart.get_cart_count|pluralize }})
                         </span>
-                        <span class="fw-semibold">${{ cart.get_cart_total }}</span>
+                        <span class="fw-semibold">Rs. {{ cart.get_cart_total }}</span>
                     </div>
 
                     <div class="d-flex justify-content-between mb-2 small">
                         <span class="text-muted">Shipping</span>
                         <span class="fw-semibold {% if shipping == 0 %}text-success{% endif %}">
-                            {% if shipping == 0 %}Free{% else %}${{ shipping }}{% endif %}
+                            {% if shipping == 0 %}Free{% else %}Rs. {{ shipping }}{% endif %}
                         </span>
                     </div>
 
@@ -202,13 +204,13 @@
 
                     <div class="d-flex justify-content-between mb-3">
                         <span class="fw-bold">Total</span>
-                        <span class="fw-bold fs-5 text-dark">${{ grand_total }}</span>
+                        <span class="fw-bold fs-5 text-dark">Rs. {{ grand_total }}</span>
                     </div>
 
                     {% if shipping_remaining > 0 %}
                     <div class="alert alert-warning py-2 small text-center mb-3">
                         <i class="bi bi-truck me-1"></i>
-                        Add ${{ shipping_remaining }} more for free shipping!
+                        Add Rs. {{ shipping_remaining }} more for free shipping!
                     </div>
                     {% else %}
                     <div class="alert alert-success py-2 small text-center mb-3">
@@ -226,7 +228,7 @@
                     <div class="text-center mt-3">
                         <small class="text-muted">
                             <i class="bi bi-shield-check me-1 text-success"></i>
-                            Secure checkout · SSL encrypted
+                            Secure checkout
                         </small>
                     </div>
                 </div>

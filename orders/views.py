@@ -156,10 +156,20 @@ def initiate_esewa_payment(request, order_uid):
     if order.payment_status == 'paid':
         return redirect('order-success', order_uid=order.uid)
 
+    # Demo mode: skip eSewa and mark the order paid. Never enable on a real shop.
+    if settings.DEMO_PAYMENT:
+        order.payment_status   = 'paid'
+        order.status           = 'processing'
+        order.transaction_code = 'DEMO'
+        order.save()
+        messages.success(request, f"Demo payment accepted. Order #{order.get_short_id()} confirmed.")
+        return redirect('order-success', order_uid=order.uid)
+
     total_amount     = f"{order.grand_total:.2f}"
     transaction_uuid = str(order.uid)
     product_code     = settings.ESEWA_MERCHANT_CODE
     signature        = generate_esewa_signature(total_amount, transaction_uuid, product_code)
+    site             = settings.SITE_URL.rstrip('/')
 
     return render(request, 'orders/esewa_redirect.html', {
         'order':            order,
@@ -168,8 +178,8 @@ def initiate_esewa_payment(request, order_uid):
         'transaction_uuid': transaction_uuid,
         'product_code':     product_code,
         'signature':        signature,
-        'success_url':      request.build_absolute_uri(reverse('esewa-success')),
-        'failure_url':      request.build_absolute_uri(reverse('esewa-failure')),
+        'success_url':      site + reverse('esewa-success'),
+        'failure_url':      site + reverse('esewa-failure'),
     })
 
 
