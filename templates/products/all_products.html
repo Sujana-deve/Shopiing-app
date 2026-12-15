@@ -91,17 +91,16 @@
             </p>
         </div>
 
-        <!-- Sort -->
+        <!-- Sort (GET form: no CSRF token, it would leak into the URL) -->
         <form method="GET" class="d-flex align-items-center gap-2">
-             {% csrf_token %}
             {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
             {% if request.GET.category %}<input type="hidden" name="category" value="{{ request.GET.category }}">{% endif %}
-            <label class="text-muted small mb-0">Sort:</label>
-            <select name="sort" class="form-select form-select-sm" style="width:160px"
+            <label for="sort" class="text-muted small mb-0">Sort:</label>
+            <select id="sort" name="sort" class="form-select form-select-sm" style="width:160px"
                     onchange="this.form.submit()">
                 <option value="newest"     {% if sort == 'newest'     %}selected{% endif %}>Newest First</option>
-                <option value="price_low"  {% if sort == 'price_low'  %}selected{% endif %}>Price: Low → High</option>
-                <option value="price_high" {% if sort == 'price_high' %}selected{% endif %}>Price: High → Low</option>
+                <option value="price_low"  {% if sort == 'price_low'  %}selected{% endif %}>Price: Low to High</option>
+                <option value="price_high" {% if sort == 'price_high' %}selected{% endif %}>Price: High to Low</option>
             </select>
         </form>
     </div>
@@ -113,7 +112,7 @@
             All
         </a>
         {% for cat in categories %}
-        <a href="?category={{ cat.slug }}{% if query %}&q={{ query }}{% endif %}"
+        <a href="?category={{ cat.slug }}{% if query %}&q={{ query|urlencode }}{% endif %}"
            class="category-pill {% if request.GET.category == cat.slug %}active{% endif %}">
             {{ cat.category_name }}
         </a>
@@ -128,14 +127,16 @@
             <div class="card product-card h-100 shadow-sm">
 
                 <div class="product-img-wrap">
-                    {% if product.images.first %}
-                        <img src="/media/{{ product.images.first.image }}"
-                             class="product-img" alt="{{ product.product_name }}">
-                    {% else %}
-                        <div class="no-image">
-                            <i class="bi bi-image text-muted" style="font-size:2.5rem;"></i>
-                        </div>
-                    {% endif %}
+                    {% with img=product.display_image %}
+                        {% if img %}
+                            <img src="{{ img.url }}" class="product-img"
+                                 alt="{{ product.product_name }}" loading="lazy">
+                        {% else %}
+                            <div class="no-image">
+                                <i class="bi bi-image text-muted" style="font-size:2.5rem;"></i>
+                            </div>
+                        {% endif %}
+                    {% endwith %}
                     {% if product.discount > 0 %}
                         <span class="badge-discount">-{{ product.discount }}%</span>
                     {% endif %}
@@ -149,10 +150,10 @@
                     <h6 class="fw-bold mb-2 text-truncate">{{ product.product_name }}</h6>
                     <div class="mt-auto">
                         {% if product.discount > 0 %}
-                            <span class="text-danger fw-bold">${{ product.get_discounted_price }}</span>
-                            <span class="text-muted text-decoration-line-through small ms-1">${{ product.price }}</span>
+                            <span class="text-danger fw-bold">Rs. {{ product.get_discounted_price }}</span>
+                            <span class="text-muted text-decoration-line-through small ms-1">Rs. {{ product.price }}</span>
                         {% else %}
-                            <span class="fw-bold text-dark">${{ product.price }}</span>
+                            <span class="fw-bold text-dark">Rs. {{ product.price }}</span>
                         {% endif %}
                     </div>
                 </div>
@@ -162,15 +163,20 @@
                        class="btn btn-outline-dark btn-sm flex-grow-1">
                         <i class="bi bi-eye me-1"></i>View
                     </a>
-                    {% if product.is_in_stock %}
-                    <form method="POST" action="{% url 'add-to-cart' product.slug %}" class="flex-grow-1">
-                        {% csrf_token %}
-                        <button type="submit" class="btn btn-warning btn-sm w-100 fw-semibold">
-                            <i class="bi bi-cart-plus me-1"></i>Add
-                        </button>
-                    </form>
+                    {% if not product.is_in_stock %}
+                        <button class="btn btn-secondary btn-sm flex-grow-1" disabled>Sold Out</button>
+                    {% elif product.color_variant.all or product.size_variant.all %}
+                        <a href="{% url 'get-product' product.slug %}"
+                           class="btn btn-warning btn-sm flex-grow-1 fw-semibold">
+                            <i class="bi bi-sliders me-1"></i>Options
+                        </a>
                     {% else %}
-                    <button class="btn btn-secondary btn-sm flex-grow-1" disabled>Sold Out</button>
+                        <form method="POST" action="{% url 'add-to-cart' product.slug %}" class="flex-grow-1">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-warning btn-sm w-100 fw-semibold">
+                                <i class="bi bi-cart-plus me-1"></i>Add
+                            </button>
+                        </form>
                     {% endif %}
                 </div>
 

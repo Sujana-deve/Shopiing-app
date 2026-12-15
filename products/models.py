@@ -59,6 +59,18 @@ class Product(BaseModel):
     def is_in_stock(self):
         return self.stock > 0
 
+    @property
+    def display_image(self):
+        """First gallery image, else the main photo, else None.
+
+        Uses .all() (not .first()) so a prefetch_related('images') is reused
+        and no extra query runs per product.
+        """
+        for img in self.images.all():
+            if img.image:
+                return img.image
+        return self.product_images or None
+
     def get_average_rating(self):
         avg = self.reviews.aggregate(avg=Avg('rating'))['avg']   # one query
         return round(avg, 1) if avg else 0

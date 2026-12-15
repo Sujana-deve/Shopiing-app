@@ -31,6 +31,12 @@
     .thumb-img:hover,
     .thumb-img.active { border-color: #ffc107; }
 
+    /* Variant picker: real radio inputs, styled as buttons */
+    .variant-radio {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+    }
     .variant-btn {
         border: 2px solid #dee2e6;
         border-radius: 8px;
@@ -40,13 +46,20 @@
         font-size: 0.85rem;
         font-weight: 600;
         transition: all 0.2s;
+        margin: 0;
     }
     .variant-btn:hover,
-    .variant-btn.selected {
+    .variant-radio:checked + .variant-btn {
         border-color: #ffc107;
         background: #ffc107;
         color: #111;
     }
+    .variant-radio:focus-visible + .variant-btn {
+        outline: 2px solid #111;
+        outline-offset: 2px;
+    }
+    .variant-option { position: relative; }
+
     .product-info-card {
         background: #fff;
         border-radius: 14px;
@@ -60,7 +73,7 @@
         background: #f9f9f9;
     }
 
-    /* ── Reviews ── */
+    /* Reviews */
     .review-avatar {
         width: 42px; height: 42px;
         border-radius: 50%;
@@ -98,41 +111,43 @@
             <li class="breadcrumb-item">
                 <a href="{% url 'all-products' %}" class="text-warning text-decoration-none">Shop</a>
             </li>
+            {% if product.category %}
             <li class="breadcrumb-item">
                 <a href="{% url 'category-products' product.category.slug %}"
                    class="text-warning text-decoration-none">
                     {{ product.category.category_name }}
                 </a>
             </li>
+            {% endif %}
             <li class="breadcrumb-item active">{{ product.product_name }}</li>
         </ol>
     </nav>
 
 
-    <!-- ══════════════════════════════════════════
-         PRODUCT DETAIL
-    ══════════════════════════════════════════ -->
+    <!-- PRODUCT DETAIL -->
     <div class="row g-4">
 
         <!-- LEFT: Images -->
         <div class="col-lg-6">
             <div class="main-img-wrap">
-                {% if images.first %}
-                    <img src="/media/{{ images.first.image }}"
-                         class="main-img" id="mainImage"
-                         alt="{{ product.product_name }}">
-                {% else %}
-                    <i class="bi bi-image text-muted" style="font-size:4rem;"></i>
-                {% endif %}
+                {% with main=product.display_image %}
+                    {% if main %}
+                        <img src="{{ main.url }}" class="main-img" id="mainImage"
+                             alt="{{ product.product_name }}">
+                    {% else %}
+                        <i class="bi bi-image text-muted" style="font-size:4rem;"></i>
+                    {% endif %}
+                {% endwith %}
             </div>
 
             {% if images.count > 1 %}
             <div class="d-flex gap-2 mt-3 flex-wrap">
                 {% for img in images %}
-                <img src="/media/{{ img.image }}"
+                <img src="{{ img.image.url }}"
+                     data-src="{{ img.image.url }}"
                      class="thumb-img {% if forloop.first %}active{% endif %}"
-                     onclick="changeImage(this, '/media/{{ img.image }}')"
-                     alt="thumb {{ forloop.counter }}">
+                     onclick="changeImage(this)"
+                     alt="{{ product.product_name }} view {{ forloop.counter }}">
                 {% endfor %}
             </div>
             {% endif %}
@@ -142,10 +157,12 @@
         <div class="col-lg-6">
             <div class="product-info-card">
 
+                {% if product.category %}
                 <p class="text-muted small mb-1">{{ product.category.category_name }}</p>
+                {% endif %}
                 <h3 class="fw-bold mb-2">{{ product.product_name }}</h3>
 
-                <!-- Inline rating summary (links down to reviews) -->
+                <!-- Inline rating summary -->
                 <div class="d-flex align-items-center gap-2 mb-3">
                     <span class="stars-display">
                         {% for i in rating_range %}
@@ -161,11 +178,11 @@
                 <!-- Price -->
                 <div class="mb-3">
                     {% if product.discount > 0 %}
-                        <span class="fs-3 fw-bold text-danger">${{ product.get_discounted_price }}</span>
-                        <span class="text-muted text-decoration-line-through ms-2">${{ product.price }}</span>
+                        <span class="fs-3 fw-bold text-danger">Rs. {{ product.get_discounted_price }}</span>
+                        <span class="text-muted text-decoration-line-through ms-2">Rs. {{ product.price }}</span>
                         <span class="badge bg-danger ms-2">{{ product.discount }}% OFF</span>
                     {% else %}
-                        <span class="fs-3 fw-bold text-dark">${{ product.price }}</span>
+                        <span class="fs-3 fw-bold text-dark">Rs. {{ product.price }}</span>
                     {% endif %}
                 </div>
 
@@ -180,7 +197,6 @@
                     </span>
                 {% endif %}
 
-                <!-- Description -->
                 {% if product.description %}
                 <p class="text-muted mb-3" style="font-size:0.93rem;">{{ product.description }}</p>
                 {% endif %}
@@ -190,45 +206,51 @@
                     {% csrf_token %}
 
                     {% if colors %}
-                    <div class="mb-3">
-                        <p class="fw-semibold small mb-2">
-                            Color: <span id="selectedColor" class="text-muted">None selected</span>
-                        </p>
+                    <fieldset class="mb-3 border-0 p-0">
+                        <legend class="fw-semibold small mb-2 fs-6">
+                            Color: <span id="selectedColor" class="text-muted fw-normal">None selected</span>
+                        </legend>
                         <div class="d-flex flex-wrap gap-2">
                             {% for color in colors %}
-                            <button type="button"
-                                    class="variant-btn"
-                                    onclick="selectVariant(this, 'color', '{{ color.color_name }}')">
-                                {{ color.color_name }}
-                                {% if color.price > 0 %}
-                                    <small class="text-muted">(+${{ color.price }})</small>
-                                {% endif %}
-                            </button>
+                            <span class="variant-option">
+                                <input type="radio" class="variant-radio" name="color"
+                                       id="color-{{ forloop.counter }}"
+                                       value="{{ color.color_name }}"
+                                       data-label="{{ color.color_name }}" required>
+                                <label class="variant-btn" for="color-{{ forloop.counter }}">
+                                    {{ color.color_name }}
+                                    {% if color.price > 0 %}
+                                        <small class="text-muted">(+Rs. {{ color.price }})</small>
+                                    {% endif %}
+                                </label>
+                            </span>
                             {% endfor %}
                         </div>
-                        <input type="hidden" name="color" id="colorInput" value="">
-                    </div>
+                    </fieldset>
                     {% endif %}
 
                     {% if sizes %}
-                    <div class="mb-3">
-                        <p class="fw-semibold small mb-2">
-                            Size: <span id="selectedSize" class="text-muted">None selected</span>
-                        </p>
+                    <fieldset class="mb-3 border-0 p-0">
+                        <legend class="fw-semibold small mb-2 fs-6">
+                            Size: <span id="selectedSize" class="text-muted fw-normal">None selected</span>
+                        </legend>
                         <div class="d-flex flex-wrap gap-2">
                             {% for size in sizes %}
-                            <button type="button"
-                                    class="variant-btn"
-                                    onclick="selectVariant(this, 'size', '{{ size.size_name }}')">
-                                {{ size.size_name }}
-                                {% if size.price > 0 %}
-                                    <small class="text-muted">(+${{ size.price }})</small>
-                                {% endif %}
-                            </button>
+                            <span class="variant-option">
+                                <input type="radio" class="variant-radio" name="size"
+                                       id="size-{{ forloop.counter }}"
+                                       value="{{ size.size_name }}"
+                                       data-label="{{ size.size_name }}" required>
+                                <label class="variant-btn" for="size-{{ forloop.counter }}">
+                                    {{ size.size_name }}
+                                    {% if size.price > 0 %}
+                                        <small class="text-muted">(+Rs. {{ size.price }})</small>
+                                    {% endif %}
+                                </label>
+                            </span>
                             {% endfor %}
                         </div>
-                        <input type="hidden" name="size" id="sizeInput" value="">
-                    </div>
+                    </fieldset>
                     {% endif %}
 
                     <div class="d-grid gap-2 mt-4">
@@ -250,7 +272,7 @@
                 <!-- Trust badges -->
                 <div class="d-flex gap-3 mt-4 flex-wrap">
                     <small class="text-muted">
-                        <i class="bi bi-truck text-warning me-1"></i>Free shipping over $50
+                        <i class="bi bi-truck text-warning me-1"></i>Free shipping over Rs. 2000
                     </small>
                     <small class="text-muted">
                         <i class="bi bi-arrow-counterclockwise text-warning me-1"></i>30-day returns
@@ -265,9 +287,7 @@
     </div>
 
 
-    <!-- ══════════════════════════════════════════
-         RELATED PRODUCTS
-    ══════════════════════════════════════════ -->
+    <!-- RELATED PRODUCTS -->
     {% if related %}
     <div class="mt-5">
         <h5 class="fw-bold mb-3">
@@ -278,20 +298,20 @@
             <div class="col">
                 <div class="card border-0 shadow-sm h-100" style="border-radius:12px; overflow:hidden;">
                     <a href="{% url 'get-product' rel.slug %}">
-                        {% if rel.product_images.first %}
-                            <img src="/media/{{ rel.product_images.first.image }}"
-                                 class="card-img-top related-img"
-                                 alt="{{ rel.product_name }}">
-                        {% else %}
-                            <div class="related-img d-flex align-items-center
-                                        justify-content-center bg-light">
-                                <i class="bi bi-image text-muted"></i>
-                            </div>
-                        {% endif %}
+                        {% with rimg=rel.display_image %}
+                            {% if rimg %}
+                                <img src="{{ rimg.url }}" class="card-img-top related-img"
+                                     alt="{{ rel.product_name }}" loading="lazy">
+                            {% else %}
+                                <div class="related-img d-flex align-items-center justify-content-center bg-light">
+                                    <i class="bi bi-image text-muted"></i>
+                                </div>
+                            {% endif %}
+                        {% endwith %}
                     </a>
                     <div class="card-body p-2 text-center">
                         <p class="fw-bold small mb-1 text-truncate">{{ rel.product_name }}</p>
-                        <span class="text-danger fw-bold small">${{ rel.get_discounted_price }}</span>
+                        <span class="text-danger fw-bold small">Rs. {{ rel.get_discounted_price }}</span>
                     </div>
                 </div>
             </div>
@@ -301,15 +321,12 @@
     {% endif %}
 
 
-    <!-- ══════════════════════════════════════════
-         REVIEWS
-    ══════════════════════════════════════════ -->
+    <!-- REVIEWS -->
     <div class="mt-5 pt-3 border-top" id="reviews">
 
         <div class="row">
             <div class="col-12">
 
-                <!-- Section heading + average -->
                 <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-4">
                     <h4 class="fw-bold mb-0">
                         <i class="bi bi-star-half text-warning me-2"></i>Customer Reviews
@@ -340,10 +357,9 @@
                             {% if user_review %}Edit Your Review{% else %}Write a Review{% endif %}
                         </h5>
 
-                        <form method="POST" action="{% url 'add-review' product.slug %}">
+                        <form method="POST" action="{% url 'add-review' product.slug %}" id="reviewForm">
                             {% csrf_token %}
 
-                            <!-- Star picker -->
                             <div class="mb-3">
                                 <label class="form-label fw-semibold small">Your Rating *</label>
                                 <div class="d-flex gap-1" id="starPicker">
@@ -355,14 +371,16 @@
                                 </div>
                                 <input type="hidden" name="rating" id="ratingInput"
                                        value="{% if user_review %}{{ user_review.rating }}{% endif %}">
+                                <div class="text-danger small mt-1 d-none" id="ratingError">
+                                    Please pick a star rating.
+                                </div>
                             </div>
 
-                            <!-- Comment -->
                             <div class="mb-3">
-                                <label class="form-label fw-semibold small">
+                                <label class="form-label fw-semibold small" for="reviewComment">
                                     Comment <span class="text-muted fw-normal">(optional)</span>
                                 </label>
-                                <textarea name="comment" class="form-control" rows="3"
+                                <textarea id="reviewComment" name="comment" class="form-control" rows="3"
                                           placeholder="Share your experience with this product...">{% if user_review %}{{ user_review.comment }}{% endif %}</textarea>
                             </div>
 
@@ -437,57 +455,57 @@
 
 {% block extra_js %}
 <script>
-    // ── Image gallery ──────────────────────────────────
-    function changeImage(thumb, src) {
-        document.getElementById('mainImage').src = src;
-        document.querySelectorAll('.thumb-img').forEach(t => t.classList.remove('active'));
+    // Image gallery
+    function changeImage(thumb) {
+        var main = document.getElementById('mainImage');
+        if (main) { main.src = thumb.dataset.src; }
+        document.querySelectorAll('.thumb-img').forEach(function (t) { t.classList.remove('active'); });
         thumb.classList.add('active');
     }
 
-    // ── Variant selector ──────────────────────────────
-    function selectVariant(btn, type, value) {
-        btn.closest('.d-flex').querySelectorAll('.variant-btn').forEach(b => {
-            b.classList.remove('selected');
+    // Variant labels ("Color: Red")
+    document.querySelectorAll('.variant-radio').forEach(function (radio) {
+        radio.addEventListener('change', function () {
+            var target = document.getElementById(radio.name === 'color' ? 'selectedColor' : 'selectedSize');
+            if (target) { target.textContent = radio.dataset.label; }
         });
-        btn.classList.add('selected');
-        if (type === 'color') {
-            document.getElementById('colorInput').value = value;
-            document.getElementById('selectedColor').textContent = value;
-        } else {
-            document.getElementById('sizeInput').value = value;
-            document.getElementById('selectedSize').textContent = value;
-        }
-    }
+    });
 
-    // ── Star picker ───────────────────────────────────
+    // Star picker
     document.addEventListener('DOMContentLoaded', function () {
-        const stars       = document.querySelectorAll('.star-btn');
-        const ratingInput = document.getElementById('ratingInput');
-        if (!stars.length) return;
+        var stars       = document.querySelectorAll('.star-btn');
+        var ratingInput = document.getElementById('ratingInput');
+        if (!stars.length || !ratingInput) { return; }
 
         function paintStars(upTo) {
-            stars.forEach((s, idx) => {
+            stars.forEach(function (s, idx) {
                 s.style.color = idx < upTo ? '#f5a623' : '#ccc';
             });
         }
 
-        // Initialise with saved value
-        const saved = parseInt(ratingInput.value) || 0;
-        paintStars(saved);
+        paintStars(parseInt(ratingInput.value, 10) || 0);
 
-        stars.forEach(star => {
+        stars.forEach(function (star) {
             star.addEventListener('click', function () {
-                const val = parseInt(this.dataset.value);
+                var val = parseInt(this.dataset.value, 10);
                 ratingInput.value = val;
                 paintStars(val);
+                document.getElementById('ratingError').classList.add('d-none');
             });
             star.addEventListener('mouseenter', function () {
-                paintStars(parseInt(this.dataset.value));
+                paintStars(parseInt(this.dataset.value, 10));
             });
         });
 
         document.getElementById('starPicker').addEventListener('mouseleave', function () {
-            paintStars(parseInt(ratingInput.value) || 0);
+            paintStars(parseInt(ratingInput.value, 10) || 0);
+        });
+
+        document.getElementById('reviewForm').addEventListener('submit', function (e) {
+            if (!ratingInput.value) {
+                e.preventDefault();
+                document.getElementById('ratingError').classList.remove('d-none');
+            }
         });
     });
 </script>
