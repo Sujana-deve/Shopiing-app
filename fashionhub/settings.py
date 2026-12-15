@@ -7,6 +7,11 @@ from dotenv import load_dotenv
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / '.env')
 
+
+def env_list(name, default=''):
+    return [v.strip() for v in os.getenv(name, default).split(',') if v.strip()]
+
+
 # Put DEBUG=1 in your local .env. Anything else means production mode.
 DEBUG = os.getenv('DEBUG', '0') == '1'
 
@@ -17,11 +22,10 @@ if not SECRET_KEY:
     else:
         raise ImproperlyConfigured('Set SECRET_KEY in the environment (.env).')
 
-ALLOWED_HOSTS = [
-    h.strip()
-    for h in os.getenv('ALLOWED_HOSTS', '127.0.0.1,localhost').split(',')
-    if h.strip()
-]
+ALLOWED_HOSTS = env_list('ALLOWED_HOSTS', '127.0.0.1,localhost')
+
+# Full origins with scheme, e.g. https://your-app.onrender.com
+CSRF_TRUSTED_ORIGINS = env_list('CSRF_TRUSTED_ORIGINS')
 
 MEDIA_URL  = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
@@ -114,9 +118,15 @@ EMAIL_HOST_PASSWORD = os.getenv('EMAIL_PASS')
 # eSewa
 ESEWA_MERCHANT_CODE = os.getenv('ESEWA_MERCHANT_CODE')
 ESEWA_SECRET_KEY    = os.getenv('ESEWA_SECRET_KEY')
-ESEWA_PAYMENT_URL   = 'https://rc-epay.esewa.com.np/api/epay/main/v2/form'
+ESEWA_PAYMENT_URL   = os.getenv(
+    'ESEWA_PAYMENT_URL',
+    'https://rc-epay.esewa.com.np/api/epay/main/v2/form',
+)
 
-# Used to build links in emails (change in production)
+# DEMO_PAYMENT=1 skips eSewa and marks the order paid. For local testing and the demo site only.
+DEMO_PAYMENT = os.getenv('DEMO_PAYMENT', '0') == '1'
+
+# Used to build links in emails and eSewa callbacks. Set to your https domain in production.
 SITE_URL = os.getenv('SITE_URL', 'http://127.0.0.1:8000')
 
 # Production-only hardening (needs HTTPS)
@@ -124,6 +134,8 @@ if not DEBUG:
     SECURE_SSL_REDIRECT   = True
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE    = True
+    # Hosts terminate HTTPS at a proxy. Without this, SSL redirect loops forever.
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 # Without this, logger.exception() calls (e.g. failed activation emails) vanish.
 LOGGING = {
