@@ -183,3 +183,5 @@ def logout_view(request):
     logout(request)
     messages.success(request, "You've been logged out.")
     return redirect('index')
+
+#this file includes the views for user authentication, registration, email verification, profile management, and logout functionality. It handles user login, registration with email validation and password checks, email activation, resending verification emails, updating user profiles, and logging out users.
