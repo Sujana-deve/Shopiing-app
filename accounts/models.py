@@ -32,3 +32,5 @@ def create_profile_and_send_token(sender, instance, created, **kwargs):
         send_account_activation_email(instance.email, token)
     except Exception:
         logger.exception("Could not send activation email to %s", instance.email)
+
+#this file includes the profile model, which extends the built-in User model with additional fields for email verification and profile image. It also contains a signal receiver that creates a profile and sends an activation email when a new user is created.
